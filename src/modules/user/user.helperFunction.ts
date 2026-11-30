@@ -372,57 +372,7 @@ const checkStudentCreationRequirements = async (
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   } = studentsRequirementPayload;
-
-  // CHECK ARABIC SUBJECT NAMES
-  if (arabic_subject_names && arabic_subject_names.length !== 0) {
-    await Promise.all(
-      arabic_subject_names.map(async (subj) => {
-        const checkExisting = await transaction.arabicSubject.findUnique({
-          where: { arabic_subject_name: subj },
-          select: { id: true, arabic_subject_name: true },
-        });
-        if (!checkExisting) {
-          throw new AppError(
-            `Arabic subject: ${subj} not found in database.`,
-            StatusCodes.NOT_FOUND,
-          );
-        }
-      }),
-    );
-  }
-
-  // CHECK ARABIC PERIOD ID
-  if (
-    arabic_period_ids &&
-    new Set(arabic_period_ids).size !== arabic_period_ids.length
-  ) {
-    throw new AppError(
-      "Arabic period IDs must be unique.",
-      StatusCodes.BAD_REQUEST,
-    );
-  }
-  if (arabic_period_ids && arabic_period_ids.length !== 0) {
-    await Promise.all(
-      arabic_period_ids.map(async (id) => {
-        const existing = await transaction.arabicPeriod.findUnique({
-          where: { id },
-          select: {
-            id: true,
-            arabic_period_name: true,
-          },
-        });
-        if (!existing) {
-          throw new AppError(
-            `Arabic period not found in database`,
-            StatusCodes.NOT_FOUND,
-          );
-        }
-      }),
-    );
-  }
   // CHECK IS ACTIVE CLASS
   if (!active_class_id) {
     throw new AppError(`Active class ID not found.`, StatusCodes.NOT_FOUND);
@@ -617,8 +567,6 @@ const checkStudentCreationRequirements = async (
     department,
     existingQuranicSubject,
     quranicPeriodIDs: quranic_period_ids,
-    arabicSubjectNames: arabic_subject_names,
-    arabicSubjectPeriod: arabic_period_ids,
   };
 };
 

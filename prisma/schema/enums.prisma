@@ -49,7 +49,7 @@ enum WeekDays {
   FRIDAY
 }
 
-enum Months {
+enum Month {
   JANUARY
   FEBRUARY
   MARCH
@@ -125,6 +125,13 @@ enum StudentFeeType {
   ESTABLISHMENT_FEE
 }
 
+enum OnlinePaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
 enum BillingFrequency {
   MONTHLY
   HALF_YEARLY
@@ -181,6 +188,7 @@ enum Department {
   COMMERCE
   GENERAL
 }
+
 enum StaffPaymentType {
   EID_UL_FITR_BONUS
   EID_UL_AZHA_BONUS
@@ -209,4 +217,3 @@ enum ExamType {
   HALF_YEARLY
   ANNUAL
 }
-

@@ -7,6 +7,7 @@ import {
   TCreateStandardStudentFeeRateZodSchema,
   TUpdateStandardStudentFeeRateFieldZodSchema,
 } from "./standardStudentFeeRate.zodValidation.js";
+import { isStudentFeeApplied } from "../studentFee/studentFee.helper.js";
 
 const assertManagementAccountant = (loggedInUser: TLoggedInUser) => {
   if (
@@ -89,6 +90,7 @@ const syncActiveStudentFeeAssessments = async (
           amount: true,
           discount_amount: true,
           amount_to_pay: true,
+          is_applied: true,
         },
       },
     },
@@ -96,6 +98,7 @@ const syncActiveStudentFeeAssessments = async (
 
   const auditRecords: Prisma.AuditLogCreateManyInput[] = [];
   const amount = new Prisma.Decimal(rate.amount);
+  const isApplied = isStudentFeeApplied(rate.fee_type);
 
   for (const classHistory of classHistories) {
     const targetAssessment = classHistory.student_fee_assessments.find(
@@ -135,6 +138,7 @@ const syncActiveStudentFeeAssessments = async (
       const assessmentChanged =
         existingAssessment.fee_type !== rate.fee_type ||
         existingAssessment.billing_frequency !== rate.billing_frequency ||
+        existingAssessment.is_applied !== isApplied ||
         !existingAssessment.amount.equals(amount) ||
         !existingAssessment.amount_to_pay.equals(amountToPay);
 
@@ -147,6 +151,7 @@ const syncActiveStudentFeeAssessments = async (
         data: {
           fee_type: rate.fee_type,
           billing_frequency: rate.billing_frequency,
+          is_applied: isApplied,
           amount,
           amount_to_pay: amountToPay,
           updated_by: { connect: { id: changedById } },
@@ -162,6 +167,7 @@ const syncActiveStudentFeeAssessments = async (
           class_history_id: classHistory.id,
           fee_type: existingAssessment.fee_type,
           billing_frequency: existingAssessment.billing_frequency,
+          is_applied: existingAssessment.is_applied,
           amount: existingAssessment.amount.toString(),
           discount_amount: existingAssessment.discount_amount.toString(),
           amount_to_pay: existingAssessment.amount_to_pay.toString(),
@@ -170,6 +176,7 @@ const syncActiveStudentFeeAssessments = async (
           class_history_id: classHistory.id,
           fee_type: updatedAssessment.fee_type,
           billing_frequency: updatedAssessment.billing_frequency,
+          is_applied: updatedAssessment.is_applied,
           amount: updatedAssessment.amount.toString(),
           discount_amount: updatedAssessment.discount_amount.toString(),
           amount_to_pay: updatedAssessment.amount_to_pay.toString(),
@@ -183,6 +190,7 @@ const syncActiveStudentFeeAssessments = async (
         class_history_id: classHistory.id,
         fee_type: rate.fee_type,
         billing_frequency: rate.billing_frequency,
+        is_applied: isApplied,
         amount,
         discount_amount: 0,
         amount_to_pay: amount,
@@ -200,6 +208,7 @@ const syncActiveStudentFeeAssessments = async (
         class_history_id: classHistory.id,
         fee_type: createdAssessment.fee_type,
         billing_frequency: createdAssessment.billing_frequency,
+        is_applied: createdAssessment.is_applied,
         amount: createdAssessment.amount.toString(),
         discount_amount: createdAssessment.discount_amount.toString(),
         amount_to_pay: createdAssessment.amount_to_pay.toString(),

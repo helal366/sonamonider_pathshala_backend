@@ -20,23 +20,18 @@ model ClassHistory {
   academic_year_id String
   academic_year    AcademicYear @relation(fields: [academic_year_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  student_fee_assessments StudentFeeAssessment[]
-  student_fee_payments   StudentFeePayment[]
-  monthly_exam_marks   MonthlyExamMark[]
-  half_yearly_exam_mark HalfYearlyExamMark[]
-  annual_exam_mark      AnnualExamMark[]
+  student_fee_assessments       StudentFeeAssessment[]
+  student_fee_payments          StudentFeePayment[]
+  monthly_exam_marks            MonthlyExamMark[]
+  half_yearly_exam_mark         HalfYearlyExamMark[]
+  annual_exam_mark              AnnualExamMark[]
   cocurricular_activities_mark  CoCurricularActivitiesMark[]
   moral_manners_evaluation_mark MoralMannersEvaluationMark[]
 
-  //arabic periods and subjects
-  class_history_arabic_period_ids ArabicPeriodClassHistory[]
-  class_history_arabic_subjects ArabicSubjectClassHistory[]
-
   //quranic periods and subjects
   class_history_quranic_periods ClassHistoryQuranicPeriod[]
-  quranic_subject_id String
-  quranic_subject    QuranicSubject @relation(fields: [quranic_subject_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
+  quranic_subject_id            String
+  quranic_subject               QuranicSubject              @relation(fields: [quranic_subject_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   created_by_id String?
   created_by    User?   @relation("class_history_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)

@@ -32,9 +32,12 @@ export const toAuditJson = (
   return JSON.parse(serialized) as Prisma.InputJsonValue;
 };
 
-const backendUrlVercel = "https://sonamoniderpathshalabackend.vercel.app/";
-const backendUrlLocal = "http://localhost:5000/";
-export const BACKEND_URL = backendUrlLocal;
+const backendUrlVercel = "https://sonamoniderpathshalabackend.vercel.app";
+const backendUrlLocal = "http://localhost:5000";
+const configuredBackendUrl =
+  process.env.BACKEND_URL ??
+  (process.env.NODE_ENV === "production" ? backendUrlVercel : backendUrlLocal);
+export const BACKEND_URL = configuredBackendUrl.replace(/\/+$/, "");
 export const FRONTEND_URL = "";
 export const helperFunctions = {
   requiredUser,

@@ -4,9 +4,9 @@ model Class {
   is_active_class Boolean   @default(true)
   active_students Student[] @relation("student_active_classes")
 
-  class_history  ClassHistory[]
-  class_routines ClassRoutine[] @relation("class_routine_classes")
-  book_list      Booklist[]
+  class_history        ClassHistory[]
+  class_routines       ClassRoutine[]                @relation("class_routine_classes")
+  book_list            Booklist[]
   standard_student_fee ClassStandardStudentFeeRate[]
 
   grade_group_teacher AcademicStaff?
@@ -24,5 +24,3 @@ model Class {
 
   @@map("classes")
 }
-
-

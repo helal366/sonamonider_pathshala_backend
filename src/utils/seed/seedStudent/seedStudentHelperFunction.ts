@@ -4,6 +4,7 @@ import { prisma } from "../../../lib/prisma";
 import bcrypt from "bcryptjs";
 import { envVars } from "../../../config";
 import { userHelperFunction } from "../../../modules/user/user.helperFunction";
+import { isStudentFeeApplied } from "../../../modules/studentFee/studentFee.helper.js";
 import {
   CreateUserPayload,
   ICreateSeedStudentPayload,
@@ -32,8 +33,6 @@ export async function createStudent(payload: ICreateSeedStudentPayload) {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   } = payload;
   // validate payload
   const validatePayload = {
@@ -43,8 +42,6 @@ export async function createStudent(payload: ICreateSeedStudentPayload) {
     academic_year_name,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   };
   // user validation and create user name
   const user_name = await createUserName({ full_name, mobile_number });
@@ -128,30 +125,11 @@ export async function createStudent(payload: ICreateSeedStudentPayload) {
                     quranic_period: { connect: { id } },
                   })),
                 },
-                ...(arabic_subject_names?.length
-                  ? {
-                      class_history_arabic_subjects: {
-                        create: arabic_subject_names.map((subject) => ({
-                          arabic_subject: {
-                            connect: { arabic_subject_name: subject },
-                          },
-                        })),
-                      },
-                    }
-                  : {}),
-                ...(arabic_period_ids?.length
-                  ? {
-                      class_history_arabic_period_ids: {
-                        create: arabic_period_ids.map((id) => ({
-                          arabic_period: { connect: { id } },
-                        })),
-                      },
-                    }
-                  : {}),
                 student_fee_assessments: {
                   create: standardStudentFeeRates.map((standardFeeRate) => ({
                     fee_type: standardFeeRate.fee_type,
                     billing_frequency: standardFeeRate.billing_frequency,
+                    is_applied: isStudentFeeApplied(standardFeeRate.fee_type),
                     amount: standardFeeRate.amount,
                     discount_amount: 0,
                     amount_to_pay: standardFeeRate.amount,
@@ -173,7 +151,11 @@ export async function createStudent(payload: ICreateSeedStudentPayload) {
         StatusCodes.INTERNAL_SERVER_ERROR,
       );
     }
-  });
+  },
+{
+  timeout: 30000,
+  maxWait: 15000
+});
 }
 
 // =================================================================================================================
@@ -187,8 +169,6 @@ export async function validateStudentData(payload: StudentDataPayload) {
     academic_year_name,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   } = payload;
   const position = await prisma.userPosition.findUnique({
     where: { position_name },
@@ -256,37 +236,6 @@ export async function validateStudentData(payload: StudentDataPayload) {
     }),
   );
 
-  if (arabic_subject_names && arabic_subject_names.length > 0) {
-    await Promise.all(
-      arabic_subject_names.map(async (asn) => {
-        const singleArabicSubject = await prisma.arabicSubject.findUnique({
-          where: { arabic_subject_name: asn },
-        });
-        if (!singleArabicSubject) {
-          throw new AppError(
-            `Arabic subject: ${asn} not found.`,
-            StatusCodes.NOT_FOUND,
-          );
-        }
-      }),
-    );
-  }
-
-  if (arabic_period_ids && arabic_period_ids.length > 0) {
-    await Promise.all(
-      arabic_period_ids.map(async (id) => {
-        const singleId = await prisma.arabicPeriod.findUnique({
-          where: { id },
-        });
-        if (!singleId) {
-          throw new AppError(
-            `Arabic period ID: ${id} not found.`,
-            StatusCodes.NOT_FOUND,
-          );
-        }
-      }),
-    );
-  }
 }
 
 export async function createUserName(payload: CreateUserPayload) {
@@ -332,22 +281,6 @@ export async function findQuranicPeriodIds(
     }),
   );
   return quranicPeriodIds;
-}
-
-export async function findArabicPeriodIds(payload:string[]): Promise<string[]>{
-  const arabicPeriodIds = await Promise.all(
-    payload.map(async (name)=>{
-      const period = await prisma.arabicPeriod.findUnique({
-        where: {arabic_period_name: name},
-        select: {id: true}
-      });
-      if(!period){
-        throw new AppError(`Arabic period: ${name} not found.`, StatusCodes.NOT_FOUND)
-      }
-      return period.id
-    })
-  )
-  return arabicPeriodIds
 }
 
 export async function checkClassExisting(class_name: string) {

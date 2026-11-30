@@ -1,7 +1,6 @@
 import { Department, Gender, Role, Section, Shift, Version } from "#db-client";
 import {
   checkClassExisting,
-  findArabicPeriodIds,
   findQuranicPeriodIds,
 } from "./seedStudentHelperFunction";
 
@@ -30,9 +29,6 @@ const gradeEightMadrashaSazzadHossain = async () => {
     "HIFZ_NIGHT",
   ];
   const quranic_period_ids = await findQuranicPeriodIds(quranic_period_names);
-  const arabic_subject_names = ["ARABIC_1ST", "ARABIC_2ND"];
-  const arabic_period_names = ["ARABIC_THREE"];
-  const arabic_period_ids = await findArabicPeriodIds(arabic_period_names);
   const joining_date = `${academic_year_name}-01-01`;
 
   const active_class_id = await checkClassExisting(class_name);
@@ -55,8 +51,6 @@ const gradeEightMadrashaSazzadHossain = async () => {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   };
   return payload;
 };
@@ -86,9 +80,6 @@ const gradeEightMadrashaAbdullahAlFahmi = async () => {
     "HIFZ_NIGHT",
   ];
   const quranic_period_ids = await findQuranicPeriodIds(quranic_period_names);
-  const arabic_subject_names = ["ARABIC_1ST", "ARABIC_2ND"];
-  const arabic_period_names = ["ARABIC_THREE"];
-  const arabic_period_ids = await findArabicPeriodIds(arabic_period_names);
   const joining_date = `${academic_year_name}-01-01`;
 
   const active_class_id = await checkClassExisting(class_name);
@@ -111,8 +102,6 @@ const gradeEightMadrashaAbdullahAlFahmi = async () => {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids,
   };
   return payload;
 };

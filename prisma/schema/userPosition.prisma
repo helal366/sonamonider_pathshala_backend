@@ -9,10 +9,10 @@ model UserPosition {
   current_students          Student[]         @relation("student_current_position")
   current_governing_bodies  GoverningBody[]   @relation("governing_bodies_current_position")
 
-  promotion_history_previous_position   PromotionHistory[] @relation("previous_position_promotion_history")
-  promotion_history_current_position    PromotionHistory[] @relation("current_position_promotion_history")
-  promotion_request_old_position PromotionRequest[] @relation("promotion_request_old_position")
-  promotion_request_new_position PromotionRequest[] @relation("promotion_request_new_position")
+  promotion_history_previous_position PromotionHistory[] @relation("previous_position_promotion_history")
+  promotion_history_current_position  PromotionHistory[] @relation("current_position_promotion_history")
+  promotion_request_old_position      PromotionRequest[] @relation("promotion_request_old_position")
+  promotion_request_new_position      PromotionRequest[] @relation("promotion_request_new_position")
 
   created_by_id String?
   created_by    User?   @relation("user_position_created_by", fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)

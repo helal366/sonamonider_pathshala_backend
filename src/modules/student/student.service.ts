@@ -12,6 +12,7 @@ import {
 import { ActiveStatus, Department, Prisma, Role } from "#db-client";
 import { userHelperFunction } from "../user/user.helperFunction";
 import { sendVerificationResultEmail } from "../email/email.helper.function";
+import { isStudentFeeApplied } from "../studentFee/studentFee.helper.js";
 
 // ========================================================
 // STUDENT READMISSION SERVICE LAYER
@@ -216,6 +217,7 @@ const studentReadmission = async (
             create: standardStudentFeeRates.map((standardFeeRate) => ({
               fee_type: standardFeeRate.fee_type,
               billing_frequency: standardFeeRate.billing_frequency,
+              is_applied: isStudentFeeApplied(standardFeeRate.fee_type),
               amount: standardFeeRate.amount,
               discount_amount: 0,
               amount_to_pay: standardFeeRate.amount,
@@ -236,6 +238,7 @@ const studentReadmission = async (
             class_history_id: freshClassHistory.id,
             fee_type: feeAssessment.fee_type,
             billing_frequency: feeAssessment.billing_frequency,
+            is_applied: feeAssessment.is_applied,
             amount: feeAssessment.amount.toString(),
             discount_amount: feeAssessment.discount_amount.toString(),
             amount_to_pay: feeAssessment.amount_to_pay.toString(),

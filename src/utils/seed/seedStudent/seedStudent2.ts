@@ -36,10 +36,10 @@ const createGradeTwoSchoolMdAbdullahAlJamil = async () => {
 };
 
 // ===================================================
-// create GradeTwoSchoolKaziRokeyaRaisa
+// create GradeTwoMadrashaKaziRokeyaRaisa
 // ===================================================
-const createGradeTwoSchoolKaziRokeyaRaisa = async () => {
-  const payload = await gradeTwoStudent.gradeTwoSchoolKaziRokeyaRaisa();
+const createGradeTwoMadrashaKaziRokeyaRaisa = async () => {
+  const payload = await gradeTwoStudent.gradeTwoMadrashaKaziRokeyaRaisa();
   const { full_name, mobile_number, section, shift_name } = payload;
   const existing = await prisma.student.findFirst({
     where: {
@@ -340,7 +340,7 @@ const createGradeFourMadrashaAtaurRahman = async () => {
 export const runStudent2Seeding = async () => {
   // Grade two
   await createGradeTwoSchoolMdAbdullahAlJamil();
-  await createGradeTwoSchoolKaziRokeyaRaisa();
+  await createGradeTwoMadrashaKaziRokeyaRaisa();
   await createGradeTwoMadrashaSafwanMabrur();
   await createGradeTwoMadrashaHaseenShadab();
   // Grade three

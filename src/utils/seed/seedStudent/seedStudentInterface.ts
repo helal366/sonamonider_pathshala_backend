@@ -18,8 +18,6 @@ export interface ICreateSeedStudentPayload {
   department: Department;
   quranic_subject_name: string;
   quranic_period_ids: string[];
-  arabic_subject_names?: string[];
-  arabic_period_ids?: string[];
 }
 
 export interface StudentDataPayload {
@@ -29,8 +27,6 @@ export interface StudentDataPayload {
   academic_year_name: string;
   quranic_subject_name: string;
   quranic_period_ids: string[];
-  arabic_subject_names?: string[];
-  arabic_period_ids?: string[];
 }
 export interface CreateUserPayload {
   full_name: string;

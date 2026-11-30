@@ -5,6 +5,7 @@ import { authServices } from "./auth.service.js";
 import { sendResponse } from "../../utils/sendResponse.js";
 import { StatusCodes } from "http-status-codes";
 import { envVars } from "../../config/index.js";
+import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
 // =====================================================
 // USER LOGIN
 // =====================================================
@@ -27,11 +28,12 @@ const login = catchAsync(
       ...cookieOptions,
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
+
     sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
       message: "User login successful.",
-      data: { accessToken, refreshToken },
+
     });
   },
 );
@@ -62,7 +64,36 @@ const logout = catchAsync(
   },
 );
 
+const getMe = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      throw new AppError(`Please Login.`, StatusCodes.UNAUTHORIZED);
+    }
+    const userId = req.user.user_id;
+    const {
+      studentProfile,
+      academicStaffProfile,
+      managementStaffProfile,
+      governingBodyProfile,
+    } = await authServices.getMe(userId);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "My information retrieved successfully.",
+      data: {
+        user: req.user,
+        studentProfile,
+        academicStaffProfile,
+        managementStaffProfile,
+        governingBodyProfile,
+      },
+    });
+  },
+);
+
 export const authController = {
   login,
   logout,
+  getMe,
 };

@@ -1,5 +1,5 @@
 model ClassRoutine {
-  id       String    @id @default(uuid())
+  id String @id @default(uuid())
 
   class Class[] @relation("class_routine_classes")
 

@@ -159,6 +159,4 @@ export interface IStudentRequirementsPayload {
   quranic_subject_name: string | undefined;
   quranic_period_ids: string[] | undefined;
   transaction: Prisma.TransactionClient;
-  arabic_subject_names?: string[] | undefined;
-  arabic_period_ids?: string[] | undefined;
 }

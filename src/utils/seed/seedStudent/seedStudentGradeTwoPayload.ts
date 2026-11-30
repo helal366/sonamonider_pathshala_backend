@@ -1,7 +1,6 @@
 import { Department, Gender, Role, Section, Shift, Version } from "#db-client";
 import {
   checkClassExisting,
-  findArabicPeriodIds,
   findQuranicPeriodIds,
 } from "./seedStudentHelperFunction";
 
@@ -53,9 +52,9 @@ const gradeTwoSchoolMdAbdullahAlJamil = async () => {
 };
 
 // ===================================================
-// payload GradeTwoSchoolKaziRokeyaRaisa
+// payload GradeTwoMadrashaKaziRokeyaRaisa
 // ===================================================
-const gradeTwoSchoolKaziRokeyaRaisa = async () => {
+const gradeTwoMadrashaKaziRokeyaRaisa = async () => {
   const full_name = "Kazi Rokeya Raisa";
   const mobile_number = "01712688110";
   const email = "rokeya@gmail.com";
@@ -66,16 +65,13 @@ const gradeTwoSchoolKaziRokeyaRaisa = async () => {
   const class_name = "GRADE_TWO";
   const academic_year_name = "2026";
   const roll_number = 3;
-  const shift_name = Shift.DAY;
-  const section = Section.SCHOOL;
-  const version = Version.ENGLISH;
+  const shift_name = Shift.MORNING;
+  const section = Section.MADRASHA;
+  const version = Version.ARABIC;
   const department = Department.GENERAL;
   const quranic_subject_name = "NAZERA_ADVANCE";
   const quranic_period_names = ["NURANI_NAZERA_GIRLS"];
   const quranic_period_ids = await findQuranicPeriodIds(quranic_period_names);
-  const arabic_subject_names = ["ARABIC"];
-  const arabic_period_names = ["ARABIC_ONE"];
-  const arabic_period_ids = await findArabicPeriodIds(arabic_period_names);
   const joining_date = `${academic_year_name}-01-01`;
 
   const active_class_id = await checkClassExisting(class_name);
@@ -98,8 +94,6 @@ const gradeTwoSchoolKaziRokeyaRaisa = async () => {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids
   };
   return payload;
 };
@@ -125,9 +119,6 @@ const gradeTwoMadrashaSafwanMabrur = async () => {
   const quranic_subject_name = "NAZERA_ADVANCE";
   const quranic_period_names = ["NURANI_MORNING", "ASSEMBLY"];
   const quranic_period_ids = await findQuranicPeriodIds(quranic_period_names);
-  const arabic_subject_names = ["ARABIC"];
-  const arabic_period_names = ["ARABIC_ONE"];
-  const arabic_period_ids = await findArabicPeriodIds(arabic_period_names);
   const joining_date = `${academic_year_name}-01-01`;
 
   const active_class_id = await checkClassExisting(class_name);
@@ -150,8 +141,6 @@ const gradeTwoMadrashaSafwanMabrur = async () => {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids
   };
   return payload;
 };
@@ -169,7 +158,7 @@ const gradeTwoMadrashaHaseenShadab = async () => {
   const position_name = "STUDENT";
   const class_name = "GRADE_TWO";
   const academic_year_name = "2026";
-  const roll_number = 3;
+  const roll_number = 5;
   const shift_name = Shift.MORNING;
   const section = Section.MADRASHA;
   const version = Version.ARABIC;
@@ -177,9 +166,6 @@ const gradeTwoMadrashaHaseenShadab = async () => {
   const quranic_subject_name = "NAZERA_ADVANCE";
   const quranic_period_names = ["NURANI_MORNING", "ASSEMBLY"];
   const quranic_period_ids = await findQuranicPeriodIds(quranic_period_names);
-  const arabic_subject_names = ["ARABIC"];
-  const arabic_period_names = ["ARABIC_ONE"];
-  const arabic_period_ids = await findArabicPeriodIds(arabic_period_names);
   const joining_date = `${academic_year_name}-01-01`;
 
   const active_class_id = await checkClassExisting(class_name);
@@ -202,8 +188,6 @@ const gradeTwoMadrashaHaseenShadab = async () => {
     department,
     quranic_subject_name,
     quranic_period_ids,
-    arabic_subject_names,
-    arabic_period_ids
   };
   return payload;
 };
@@ -211,7 +195,7 @@ const gradeTwoMadrashaHaseenShadab = async () => {
 
 export const gradeTwoStudent = {
   gradeTwoSchoolMdAbdullahAlJamil,
-  gradeTwoSchoolKaziRokeyaRaisa,
+  gradeTwoMadrashaKaziRokeyaRaisa,
   gradeTwoMadrashaSafwanMabrur,
   gradeTwoMadrashaHaseenShadab
 };

@@ -69,6 +69,78 @@ const login = async (payload: TLoginZodSchema) => {
   return { accessToken, refreshToken };
 };
 
+const getMe = async (userId: string) => {
+  const userProfiles = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      student_profile: {
+        select: {
+          id: true,
+          active_class: {
+            select: {
+              class_name: true,
+            },
+          },
+          class_history: {
+            select: {
+              student_fee_assessments: {
+                select: {
+                  fee_type: true,
+                  billing_frequency: true,
+                  is_applied: true,
+                  amount_to_pay: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      academic_staff_profile: {
+        select: {
+          id: true,
+          current_role: true,
+          current_position_id: true,
+          current_position: {
+            select: { position_name: true },
+          },
+        },
+      },
+      management_staff_profile: {
+        select: {
+          id: true,
+          current_role: true,
+          current_position_id: true,
+          current_position: {
+            select: { position_name: true },
+          },
+        },
+      },
+      governing_body_profile: {
+        select: {
+          id: true,
+          current_role: true,
+          current_position_id: true,
+          current_position: {
+            select: { position_name: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!userProfiles) {
+    throw new AppError("User not found.", StatusCodes.NOT_FOUND);
+  }
+
+  return {
+    studentProfile: userProfiles.student_profile,
+    academicStaffProfile: userProfiles.academic_staff_profile,
+    managementStaffProfile: userProfiles.management_staff_profile,
+    governingBodyProfile: userProfiles.governing_body_profile,
+  };
+};
+
 export const authServices = {
   login,
+  getMe,
 };

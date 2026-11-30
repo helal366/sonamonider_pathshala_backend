@@ -1,16 +1,16 @@
 model Booklist {
   id String @id @default(uuid())
 
-  book_name    String
-  publisher    String
-  isBookActive Boolean @default(true)
-  isBookMain Boolean
-  subject_group ExamSubjectName? 
+  book_name     String
+  publisher     String
+  isBookActive  Boolean          @default(true)
+  isBookMain    Boolean
+  subject_group ExamSubjectName?
 
-  class_id String
-  class    Class   @relation(fields: [class_id], references: [id])
-  section  Section
-  version  Version
+  class_id   String
+  class      Class      @relation(fields: [class_id], references: [id])
+  section    Section
+  version    Version
   department Department
 
   created_by_id String?

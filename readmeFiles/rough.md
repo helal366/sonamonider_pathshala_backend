@@ -74,3 +74,8 @@ Medium — student username generation can conflict across roles. Usernames are 
 ---
 
 i have updated the zod and route file of coCurricularActivitiesMark module. the change is #sym:co_curricular_activities_id instead of id. now check the other files , controller and service layer. do i need to use #sym:co_curricular_activities_id word in controller ? here i see req: Request<{ id: string }> and the file is not showing any error.
+
+
+### card type:
+* "card_type": "VISA-Dutch Bangla",    "status": "VALID",        "risk_level": "0",   "risk_title": "Safe"
+*

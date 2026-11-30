@@ -9,6 +9,7 @@ const mark = z4.coerce
 
 const monthlyFields = {
   class_history_id: z4.uuid("Invalid class history ID format."),
+  exam_subject_id: z4.uuid("Invalid exam subject ID format."),
   january_mark: mark,
   february_mark: mark,
   march_mark: mark,
@@ -24,6 +25,10 @@ const updateMonthlyExamMarkFieldZodSchema = z4.discriminatedUnion("field", [
   z4.object({
     field: z4.literal("class_history_id"),
     value: z4.uuid("Invalid class history ID format."),
+  }),
+  z4.object({
+    field: z4.literal("exam_subject_id"),
+    value: z4.uuid("Invalid exam subject ID format."),
   }),
   z4.object({ field: z4.literal("january_mark"), value: mark }),
   z4.object({ field: z4.literal("february_mark"), value: mark }),

@@ -1,20 +1,20 @@
 model MonthlyExamMark {
-  id              String          @id @default(uuid())
+  id String @id @default(uuid())
 
-  class_history_id String 
-  class_history ClassHistory @relation(fields: [class_history_id], references: [id])
+  class_history_id String
+  class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
-  exam_subject_id String 
-  exam_subject ExamSubject @relation(fields: [exam_subject_id], references: [id]) 
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
-  january_mark    Decimal         @db.Decimal(10, 2)
-  february_mark   Decimal         @db.Decimal(10, 2)
-  march_mark      Decimal         @db.Decimal(10, 2)
-  april_mark      Decimal         @db.Decimal(10, 2)
-  july_mark       Decimal         @db.Decimal(10, 2)
-  august_mark     Decimal         @db.Decimal(10, 2)
-  september_mark  Decimal         @db.Decimal(10, 2)
-  october_mark    Decimal         @db.Decimal(10, 2)
+  january_mark   Decimal @db.Decimal(10, 2)
+  february_mark  Decimal @db.Decimal(10, 2)
+  march_mark     Decimal @db.Decimal(10, 2)
+  april_mark     Decimal @db.Decimal(10, 2)
+  july_mark      Decimal @db.Decimal(10, 2)
+  august_mark    Decimal @db.Decimal(10, 2)
+  september_mark Decimal @db.Decimal(10, 2)
+  october_mark   Decimal @db.Decimal(10, 2)
 
   created_by_id String?
   created_by    User?   @relation("monthly_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -31,16 +31,16 @@ model MonthlyExamMark {
 
 model HalfYearlyExamMark {
   id String @id @default(uuid())
-  
+
   class_history_id String
-  class_history ClassHistory @relation(fields: [class_history_id], references: [id])
+  class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
   full_mark     Decimal @db.Decimal(10, 2)
   highest_mark  Decimal @db.Decimal(10, 2)
   obtained_mark Decimal @db.Decimal(10, 2)
 
-  exam_subject_id String 
-  exam_subject ExamSubject @relation(fields: [exam_subject_id], references: [id])
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
   created_by_id String?
   created_by    User?   @relation("half_yearly_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -50,6 +50,7 @@ model HalfYearlyExamMark {
 
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
+
   @@unique([class_history_id, exam_subject_id])
   @@map("half_yearly_exam_marks")
 }
@@ -57,15 +58,15 @@ model HalfYearlyExamMark {
 model AnnualExamMark {
   id String @id @default(uuid())
 
-  class_history_id String? 
-  class_history ClassHistory? @relation(fields: [class_history_id], references: [id])
+  class_history_id String?
+  class_history    ClassHistory? @relation(fields: [class_history_id], references: [id])
 
   full_mark     Decimal @db.Decimal(10, 2)
   highest_mark  Decimal @db.Decimal(10, 2)
   obtained_mark Decimal @db.Decimal(10, 2)
 
-  exam_subject_id String 
-  exam_subject ExamSubject @relation(fields: [exam_subject_id], references: [id])
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
   created_by_id String?
   created_by    User?   @relation("annual_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -75,6 +76,7 @@ model AnnualExamMark {
 
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
+
   @@unique([class_history_id, exam_subject_id])
   @@map("annual_exam_marks")
 }
@@ -82,8 +84,8 @@ model AnnualExamMark {
 model CoCurricularActivitiesMark {
   id String @id @default(uuid())
 
-  class_history_id String 
-  class_history ClassHistory @relation(fields: [class_history_id], references: [id])
+  class_history_id String
+  class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
   al_quran_grade      ResultGrade
   conversation        ResultGrade
@@ -91,7 +93,7 @@ model CoCurricularActivitiesMark {
   cultural_activities ResultGrade
   sports_scouts       ResultGrade
 
-  exam_type ExamType 
+  exam_type ExamType
 
   created_by_id String?
   created_by    User?   @relation("co_curricular_activities_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -101,6 +103,7 @@ model CoCurricularActivitiesMark {
 
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
+
   @@unique([class_history_id, exam_type])
   @@map("co_curricular_activities")
 }
@@ -108,8 +111,8 @@ model CoCurricularActivitiesMark {
 model MoralMannersEvaluationMark {
   id String @id @default(uuid())
 
-  class_history_id String 
-  class_history ClassHistory @relation(fields: [class_history_id], references: [id])
+  class_history_id String
+  class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
   cleanliness          ResultGrade
   class_performance    ResultGrade
@@ -117,7 +120,7 @@ model MoralMannersEvaluationMark {
   speaking_the_correct ResultGrade
   salat_religious_work ResultGrade
 
-  exam_type ExamType 
+  exam_type ExamType
 
   created_by_id String?
   created_by    User?   @relation("moral_manners_evaluation_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -127,26 +130,27 @@ model MoralMannersEvaluationMark {
 
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
+
   @@unique([class_history_id, exam_type])
   @@map("moral_manners_evaluation")
 }
 
 model ExamSubject {
   id String @id @default(uuid())
-  
+
   class_id String
-  class Class @relation(fields: [class_id], references: [id])
+  class    Class  @relation(fields: [class_id], references: [id])
 
-  monthlyExamMarks   MonthlyExamMark[]
+  monthlyExamMarks MonthlyExamMark[]
 
-  section Section
-  version Version
-  department Department @default(GENERAL)
+  section           Section
+  version           Version
+  department        Department      @default(GENERAL)
   exam_subject_name ExamSubjectName
-  is_active Boolean @default(true)
+  is_active         Boolean         @default(true)
 
   half_yearly_exam_marks HalfYearlyExamMark[]
-  annual_exam_marks AnnualExamMark[]
+  annual_exam_marks      AnnualExamMark[]
 
   created_by_id String?
   created_by    User?   @relation("exam_subject_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)

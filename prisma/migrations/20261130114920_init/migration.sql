@@ -17,7 +17,7 @@ CREATE TYPE "QuranicSection" AS ENUM ('NURANI', 'NAZERA', 'HIFZ');
 CREATE TYPE "WeekDays" AS ENUM ('SATURDAY', 'SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY');
 
 -- CreateEnum
-CREATE TYPE "Months" AS ENUM ('JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER');
+CREATE TYPE "Month" AS ENUM ('JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER');
 
 -- CreateEnum
 CREATE TYPE "ActiveStatus" AS ENUM ('ACTIVE', 'INACTIVE');
@@ -36,6 +36,9 @@ CREATE TYPE "PromotionRequestStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED')
 
 -- CreateEnum
 CREATE TYPE "StudentFeeType" AS ENUM ('MONTHLY_TUITION_FEE', 'SESSION_FEE', 'ADMISSION_FEE', 'MONTHLY_ACADEMIC_EVALUATION_FEE', 'HALF_YEARLY_EXAM_FEE', 'ANNUAL_EXAM_FEE', 'INTENSIVE_CARE_FEE', 'ID_CARD_SHEET_SUGGESTION_SYLLABUS_FEE', 'LABORATORY_LIBRARY_FEE', 'QURAN_EVENING_MONTHLY_FEE', 'QURAN_NIGHT_MONTHLY_FEE', 'TRANSFER_CERTIFICATION_FEE', 'OTHER_CERTIFICATE_FEE', 'RESIDENTIAL_FEE', 'DAYCARE_FEE', 'ESTABLISHMENT_FEE');
+
+-- CreateEnum
+CREATE TYPE "OnlinePaymentStatus" AS ENUM ('PENDING', 'SUCCESS', 'FAILED', 'CANCELLED');
 
 -- CreateEnum
 CREATE TYPE "BillingFrequency" AS ENUM ('MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ONE_TIME');
@@ -148,26 +151,6 @@ CREATE TABLE "arabic_subjects" (
 );
 
 -- CreateTable
-CREATE TABLE "arabic_subject_class_histories" (
-    "id" TEXT NOT NULL,
-    "class_history_id" TEXT NOT NULL,
-    "arabic_subject_id" TEXT NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "arabic_subject_class_histories_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "arabic_period_class_histories" (
-    "id" TEXT NOT NULL,
-    "class_history_id" TEXT NOT NULL,
-    "arabic_period_id" TEXT NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "arabic_period_class_histories_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "audit_logs" (
     "audit_id" TEXT NOT NULL,
     "entity_id" TEXT NOT NULL,
@@ -219,14 +202,14 @@ CREATE TABLE "class_history" (
     "id" TEXT NOT NULL,
     "start_date" TIMESTAMP(3) NOT NULL,
     "end_date" TIMESTAMP(3),
-    "student_id" TEXT NOT NULL,
-    "class_id" TEXT NOT NULL,
-    "academic_year_id" TEXT NOT NULL,
     "roll_number" INTEGER NOT NULL,
     "shift" "Shift" NOT NULL,
     "section" "Section" NOT NULL,
     "version" "Version" NOT NULL,
     "department" "Department" NOT NULL DEFAULT 'GENERAL',
+    "student_id" TEXT NOT NULL,
+    "class_id" TEXT NOT NULL,
+    "academic_year_id" TEXT NOT NULL,
     "quranic_subject_id" TEXT NOT NULL,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
@@ -666,6 +649,7 @@ CREATE TABLE "student_fee_rates" (
     "amount" DECIMAL(10,2) NOT NULL,
     "discount_amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "amount_to_pay" DECIMAL(10,2) NOT NULL,
+    "is_applied" BOOLEAN NOT NULL DEFAULT false,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -681,12 +665,17 @@ CREATE TABLE "student_fee_payments" (
     "academic_year_id" TEXT NOT NULL,
     "fee_type" "StudentFeeType" NOT NULL,
     "billing_frequency" "BillingFrequency" NOT NULL,
-    "billing_period_key" TEXT NOT NULL,
-    "amount_to_pay" DECIMAL(10,2) NOT NULL,
-    "paid_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "billing_period_name" "Month",
+    "billing_period_key" TEXT,
+    "amount_paid" DECIMAL(10,2) NOT NULL,
+    "paid_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
     "receipt_number" TEXT,
     "online_payment_gateway" TEXT,
     "online_tran_id" TEXT,
+    "online_payment_status" "OnlinePaymentStatus" NOT NULL DEFAULT 'SUCCESS',
+    "online_tran_date" TIMESTAMP(3),
+    "online_cancel_reason" TEXT,
+    "online_fail_reason" TEXT,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -801,14 +790,6 @@ CREATE TABLE "_class_routine_classes" (
 );
 
 -- CreateTable
-CREATE TABLE "_ClassRoutineToStudent" (
-    "A" TEXT NOT NULL,
-    "B" TEXT NOT NULL,
-
-    CONSTRAINT "_ClassRoutineToStudent_AB_pkey" PRIMARY KEY ("A","B")
-);
-
--- CreateTable
 CREATE TABLE "_class_routine_subjects" (
     "A" TEXT NOT NULL,
     "B" TEXT NOT NULL,
@@ -849,12 +830,6 @@ CREATE UNIQUE INDEX "arabic_periods_arabic_period_name_key" ON "arabic_periods"(
 CREATE UNIQUE INDEX "arabic_subjects_arabic_subject_name_key" ON "arabic_subjects"("arabic_subject_name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "arabic_subject_class_histories_class_history_id_arabic_subj_key" ON "arabic_subject_class_histories"("class_history_id", "arabic_subject_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "arabic_period_class_histories_class_history_id_arabic_perio_key" ON "arabic_period_class_histories"("class_history_id", "arabic_period_id");
-
--- CreateIndex
 CREATE INDEX "audit_logs_created_at_idx" ON "audit_logs"("created_at");
 
 -- CreateIndex
@@ -879,7 +854,7 @@ CREATE INDEX "class_history_end_date_idx" ON "class_history"("end_date");
 CREATE INDEX "class_history_student_id_end_date_idx" ON "class_history"("student_id", "end_date");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "class_history_roll_number_class_id_shift_academic_year_key" ON "class_history"("roll_number", "class_id", "shift", "academic_year_id", "version");
+CREATE UNIQUE INDEX "class_history_roll_number_class_id_shift_academic_year_key" ON "class_history"("roll_number", "class_id", "academic_year_id", "shift", "version", "section", "department");
 
 -- CreateIndex
 CREATE INDEX "class_history_quranic_periods_class_history_id_idx" ON "class_history_quranic_periods"("class_history_id");
@@ -987,7 +962,7 @@ CREATE UNIQUE INDEX "student_fee_payments_online_tran_id_key" ON "student_fee_pa
 CREATE INDEX "student_fee_payments_class_history_id_paid_at_idx" ON "student_fee_payments"("class_history_id", "paid_at");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "student_fee_payments_class_history_id_fee_type_billing_freq_key" ON "student_fee_payments"("class_history_id", "fee_type", "billing_frequency", "academic_year_id", "billing_period_key");
+CREATE UNIQUE INDEX "student_fee_payments_class_history_id_fee_type_billing_freq_key" ON "student_fee_payments"("class_history_id", "fee_type", "billing_frequency", "academic_year_id", "billing_period_name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "class_standard_student_fee_rates_class_id_standard_student__key" ON "class_standard_student_fee_rates"("class_id", "standard_student_fee_rate_id");
@@ -1012,9 +987,6 @@ CREATE INDEX "_ArabicSubjectToClassRoutine_B_index" ON "_ArabicSubjectToClassRou
 
 -- CreateIndex
 CREATE INDEX "_class_routine_classes_B_index" ON "_class_routine_classes"("B");
-
--- CreateIndex
-CREATE INDEX "_ClassRoutineToStudent_B_index" ON "_ClassRoutineToStudent"("B");
 
 -- CreateIndex
 CREATE INDEX "_class_routine_subjects_B_index" ON "_class_routine_subjects"("B");
@@ -1069,18 +1041,6 @@ ALTER TABLE "arabic_subjects" ADD CONSTRAINT "arabic_subjects_created_by_id_fkey
 
 -- AddForeignKey
 ALTER TABLE "arabic_subjects" ADD CONSTRAINT "arabic_subjects_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "arabic_subject_class_histories" ADD CONSTRAINT "arabic_subject_class_histories_class_history_id_fkey" FOREIGN KEY ("class_history_id") REFERENCES "class_history"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "arabic_subject_class_histories" ADD CONSTRAINT "arabic_subject_class_histories_arabic_subject_id_fkey" FOREIGN KEY ("arabic_subject_id") REFERENCES "arabic_subjects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "arabic_period_class_histories" ADD CONSTRAINT "arabic_period_class_histories_class_history_id_fkey" FOREIGN KEY ("class_history_id") REFERENCES "class_history"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "arabic_period_class_histories" ADD CONSTRAINT "arabic_period_class_histories_arabic_period_id_fkey" FOREIGN KEY ("arabic_period_id") REFERENCES "arabic_periods"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_changed_by_id_fkey" FOREIGN KEY ("changed_by_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1459,12 +1419,6 @@ ALTER TABLE "_class_routine_classes" ADD CONSTRAINT "_class_routine_classes_A_fk
 
 -- AddForeignKey
 ALTER TABLE "_class_routine_classes" ADD CONSTRAINT "_class_routine_classes_B_fkey" FOREIGN KEY ("B") REFERENCES "class_routines"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "_ClassRoutineToStudent" ADD CONSTRAINT "_ClassRoutineToStudent_A_fkey" FOREIGN KEY ("A") REFERENCES "class_routines"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "_ClassRoutineToStudent" ADD CONSTRAINT "_ClassRoutineToStudent_B_fkey" FOREIGN KEY ("B") REFERENCES "students"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_class_routine_subjects" ADD CONSTRAINT "_class_routine_subjects_A_fkey" FOREIGN KEY ("A") REFERENCES "class_routines"("id") ON DELETE CASCADE ON UPDATE CASCADE;

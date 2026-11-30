@@ -8,6 +8,7 @@ import { TUserCreateZodSchema } from "./user.zodValidation";
 import { prisma } from "../../lib/prisma";
 import { Department, Prisma, Role } from "#db-client";
 import { issueOtpAndSendEmail } from "../email/email.helper.function";
+import { isStudentFeeApplied } from "../studentFee/studentFee.helper.js";
 import crypto from "crypto";
 
 // ======================================
@@ -90,8 +91,6 @@ const createUser = async (
             department: payload.department ?? Department.GENERAL,
             quranic_subject_name: payload.quranic_subject_name,
             quranic_period_ids: payload.quranic_period_ids,
-            arabic_subject_names: payload.arabic_subject_names,
-            arabic_period_ids: payload.arabic_period_ids,
           });
       }
 
@@ -248,30 +247,11 @@ const createUser = async (
                 }),
               ),
             },
-            ...(payload.arabic_subject_names?.length
-              ? {
-                  class_history_arabic_subjects: {
-                    create: payload.arabic_subject_names.map((subject) => ({
-                      arabic_subject: {
-                        connect: { arabic_subject_name: subject },
-                      },
-                    })),
-                  },
-                }
-              : {}),
-            ...(payload.arabic_period_ids?.length
-              ? {
-                  class_history_arabic_period_ids: {
-                    create: payload.arabic_period_ids.map((id) => ({
-                      arabic_period: { connect: { id } },
-                    })),
-                  },
-                }
-              : {}),
             student_fee_assessments: {
               create: standardStudentFeeRates.map((standardFeeRate) => ({
                 fee_type: standardFeeRate.fee_type,
                 billing_frequency: standardFeeRate.billing_frequency,
+                is_applied: isStudentFeeApplied(standardFeeRate.fee_type),
                 amount: standardFeeRate.amount,
                 discount_amount: 0,
                 amount_to_pay: standardFeeRate.amount,
@@ -294,6 +274,7 @@ const createUser = async (
               class_history_id: classHistory.id,
               fee_type: feeAssessment.fee_type,
               billing_frequency: feeAssessment.billing_frequency,
+              is_applied: feeAssessment.is_applied,
               amount: feeAssessment.amount.toString(),
               discount_amount: feeAssessment.discount_amount.toString(),
               amount_to_pay: feeAssessment.amount_to_pay.toString(),

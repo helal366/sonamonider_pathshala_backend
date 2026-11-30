@@ -4,8 +4,8 @@ model PromotionRequest {
   user_id String
   user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  old_role Role
-  new_role Role
+  old_role     Role
+  new_role     Role
   joining_date DateTime
 
   old_position_id String

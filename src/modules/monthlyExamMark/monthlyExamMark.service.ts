@@ -28,18 +28,36 @@ const auditValues = (record: Record<(typeof fields)[number], Prisma.Decimal>) =>
 const ensureClassHistoryAvailable = async (
   transaction: Prisma.TransactionClient,
   classHistoryId: string,
+  examSubjectId: string,
   markId?: string,
 ) => {
-  const history = await transaction.classHistory.findUnique({
-    where: { id: classHistoryId },
-    select: { id: true, monthly_exam_marks: { select: { id: true } } },
-  });
+  const [history, examSubject] = await Promise.all([
+    transaction.classHistory.findUnique({
+      where: { id: classHistoryId },
+      select: { id: true },
+    }),
+    transaction.examSubject.findUnique({
+      where: { id: examSubjectId },
+      select: { id: true },
+    }),
+  ]);
   if (!history) {
     throw new AppError("Class history not found.", StatusCodes.NOT_FOUND);
   }
-  if (history.monthly_exam_marks && history.monthly_exam_marks.id !== markId) {
+  if (!examSubject) {
+    throw new AppError("Exam subject not found.", StatusCodes.NOT_FOUND);
+  }
+  const duplicate = await transaction.monthlyExamMark.findFirst({
+    where: {
+      class_history_id: classHistoryId,
+      exam_subject_id: examSubjectId,
+      ...(markId ? { id: { not: markId } } : {}),
+    },
+    select: { id: true },
+  });
+  if (duplicate) {
     throw new AppError(
-      "A monthly exam mark is already assigned to this class history.",
+      "A monthly exam mark is already assigned to this class history and exam subject.",
       StatusCodes.CONFLICT,
     );
   }
@@ -50,7 +68,11 @@ const createMonthlyExamMark = async (
   loggedInUser: TLoggedInUser,
 ) =>
   prisma.$transaction(async (transaction) => {
-    await ensureClassHistoryAvailable(transaction, payload.class_history_id);
+    await ensureClassHistoryAvailable(
+      transaction,
+      payload.class_history_id,
+      payload.exam_subject_id,
+    );
     const { class_history_id, ...markData } = payload;
     const created = await transaction.monthlyExamMark.create({
       data: {
@@ -117,6 +139,7 @@ const updateMonthlyExamMark = async (
     await ensureClassHistoryAvailable(
       transaction,
       payload.class_history_id,
+      payload.exam_subject_id,
       id,
     );
     const { class_history_id, ...markData } = payload;
@@ -160,12 +183,26 @@ const updateMonthlyExamMarkField = async (
     const currentValue =
       payload.field === "class_history_id"
         ? existing.class_history?.id ?? ""
-        : existing[payload.field].toNumber();
+        : payload.field === "exam_subject_id"
+          ? existing.exam_subject_id
+          : existing[payload.field].toNumber();
     if (currentValue === payload.value) {
       throw new AppError("Field value already exists.", StatusCodes.CONFLICT);
     }
-    if (payload.field === "class_history_id") {
-      await ensureClassHistoryAvailable(transaction, payload.value, id);
+    if (
+      payload.field === "class_history_id" ||
+      payload.field === "exam_subject_id"
+    ) {
+      await ensureClassHistoryAvailable(
+        transaction,
+        payload.field === "class_history_id"
+          ? payload.value
+          : existing.class_history_id,
+        payload.field === "exam_subject_id"
+          ? payload.value
+          : existing.exam_subject_id,
+        id,
+      );
     }
     const updated = await transaction.monthlyExamMark.update({
       where: { id },

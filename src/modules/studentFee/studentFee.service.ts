@@ -1,4 +1,4 @@
-import { Prisma } from "#db-client";
+import { OnlinePaymentStatus, Prisma } from "#db-client";
 import { StatusCodes } from "http-status-codes";
 import { TLoggedInUser } from "../../commonInterfaces/interfaces.js";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
@@ -10,6 +10,7 @@ import {
   TUpdateStudentFeeAssessmentFieldZodSchema,
 } from "./studentFee.zodValidation.js";
 import { toAuditJson } from "../../helperFunctions/helpers/helperFunctions.js";
+import { isStudentFeeApplied } from "./studentFee.helper.js";
 
 const assertManagementAccountant = (loggedInUser: TLoggedInUser) => {
   if (
@@ -105,6 +106,7 @@ const createStudentFeeAssessment = async (
         amount: standardStudentFeeRate.amount,
         discount_amount: discountAmount,
         amount_to_pay: amountToPay,
+        is_applied: isStudentFeeApplied(payload.fee_type),
         created_by_id: loggedInUser.user_id,
       },
     });
@@ -149,16 +151,19 @@ const updateStudentFeeAssessmentField = async (
     const data: Prisma.StudentFeeAssessmentUpdateInput = {
       updated_by: { connect: { id: loggedInUser.user_id } },
     };
-    const oldValue: Record<string, string | number> = {
-      [field]: toAuditValue(existing[field]) as string | number,
+    const oldValue: Record<string, string | number | boolean | null> = {
+      [field]: toAuditValue(existing[field]),
     };
-    const newValue: Record<string, string | number> = {
+    const newValue: Record<string, string | number | boolean | null> = {
       [field]: value,
     };
 
     switch (field) {
       case "fee_type":
         data.fee_type = value;
+        data.is_applied = isStudentFeeApplied(value);
+        oldValue.is_applied = existing.is_applied;
+        newValue.is_applied = data.is_applied;
         break;
       case "billing_frequency":
         data.billing_frequency = value;
@@ -397,6 +402,12 @@ const createStudentFeePayment = async (
       data: {
         ...payload,
         class_history_id,
+        online_payment_status:
+          payload.online_payment_status ?? OnlinePaymentStatus.SUCCESS,
+        ...(payload.online_payment_status &&
+          payload.online_payment_status !== OnlinePaymentStatus.SUCCESS && {
+            paid_at: null,
+          }),
         created_by_id: loggedInUser.user_id,
       },
     });
@@ -436,9 +447,30 @@ const updateStudentFeePaymentField = async (
       where: { id: student_fee_payment_id },
       data: {
         [field]: value,
+        ...(field === "online_payment_status" && {
+          paid_at:
+            value === OnlinePaymentStatus.SUCCESS
+              ? (existing.paid_at ?? new Date())
+              : null,
+        }),
         updated_by_id: loggedInUser.user_id,
       } as Prisma.StudentFeePaymentUpdateInput,
     });
+
+    const oldValue =
+      field === "online_payment_status"
+        ? {
+            [field]: toAuditValue(existing[field]),
+            paid_at: toAuditValue(existing.paid_at),
+          }
+        : { [field]: toAuditValue(existing[field]) };
+    const newValue =
+      field === "online_payment_status"
+        ? {
+            [field]: toAuditValue(value),
+            paid_at: toAuditValue(updated.paid_at),
+          }
+        : { [field]: toAuditValue(value) };
 
     await tx.auditLog.create({
       data: {
@@ -446,8 +478,8 @@ const updateStudentFeePaymentField = async (
         entity_name: "studentFeePayment",
         action: "UPDATE",
         changed_by_id: loggedInUser.user_id,
-        old_value: { [field]: toAuditValue(existing[field]) },
-        new_value: { [field]: toAuditValue(value) },
+        old_value: oldValue,
+        new_value: newValue,
       },
     });
 

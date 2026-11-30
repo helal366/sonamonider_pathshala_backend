@@ -121,10 +121,6 @@ const userCreateZodSchema = z4
       .refine((ids) => new Set(ids).size === ids.length, {
         message: "Quranic class period IDs must be unique.",
       }),
-    arabic_subject_names: z4
-      .array(z4.string("Invalid Arabic Subject name."))
-      .optional(),
-    arabic_period_ids: z4.array(z4.uuid("Invalid Arabic Period ID")).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.role_name?.trim().toUpperCase() === "STUDENT") {
@@ -214,32 +210,6 @@ const userCreateZodSchema = z4
         });
       }
 
-      // Arabic subject and period validation
-      if (
-        data.arabic_subject_names &&
-        data.arabic_subject_names.length > 0 &&
-        (!data.arabic_period_ids || data.arabic_period_ids?.length === 0)
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message:
-            "Arabic period ID is required when Arabic subjects are provided.",
-          path: ["arabic_period_id"],
-        });
-      }
-
-      if (
-        data.arabic_period_ids &&
-        data.arabic_period_ids.length > 0 &&
-        (!data.arabic_subject_names || data.arabic_subject_names.length === 0)
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message:
-            "At least one Arabic subject is required when Arabic period ID is provided.",
-          path: ["arabic_subject_names"],
-        });
-      }
     }
   });
 export type TUserCreateZodSchema = z4.infer<typeof userCreateZodSchema>;

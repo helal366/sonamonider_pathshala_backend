@@ -260,6 +260,25 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/auth/get_me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -2810,7 +2829,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student_id\": \"00000000-0000-4000-8000-000000000009\",\n  \"academic_year_id\": \"00000000-0000-4000-8000-000000000003\",\n  \"fee_type\": \"MONTHLY_TUITION_FEE\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_key\": \"2026-10\",\n  \"amount_paid\": 1000\n}",
+              "raw": "{\n  \"student_id\": \"00000000-0000-4000-8000-000000000009\",\n  \"academic_year_id\": \"00000000-0000-4000-8000-000000000003\",\n  \"fee_type\": \"MONTHLY_TUITION_FEE\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_name\": \"OCTOBER\",\n  \"amount_paid\": 1000,\n  \"online_payment_status\": \"SUCCESS\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3911,7 +3930,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"class_history_id\": \"{{classHistoryId}}\",\n  \"january_mark\": 85,\n  \"february_mark\": 85,\n  \"march_mark\": 85,\n  \"april_mark\": 85,\n  \"july_mark\": 85,\n  \"august_mark\": 85,\n  \"september_mark\": 85,\n  \"october_mark\": 85\n}",
+              "raw": "{\n  \"class_history_id\": \"{{classHistoryId}}\",\n  \"exam_subject_id\": \"{{examSubjectId}}\",\n  \"january_mark\": 85,\n  \"february_mark\": 85,\n  \"march_mark\": 85,\n  \"april_mark\": 85,\n  \"july_mark\": 85,\n  \"august_mark\": 85,\n  \"september_mark\": 85,\n  \"october_mark\": 85\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3954,7 +3973,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"class_history_id\": \"{{classHistoryId}}\",\n  \"january_mark\": 85,\n  \"february_mark\": 85,\n  \"march_mark\": 85,\n  \"april_mark\": 85,\n  \"july_mark\": 85,\n  \"august_mark\": 85,\n  \"september_mark\": 85,\n  \"october_mark\": 85\n}",
+              "raw": "{\n  \"class_history_id\": \"{{classHistoryId}}\",\n  \"exam_subject_id\": \"{{examSubjectId}}\",\n  \"january_mark\": 85,\n  \"february_mark\": 85,\n  \"march_mark\": 85,\n  \"april_mark\": 85,\n  \"july_mark\": 85,\n  \"august_mark\": 85,\n  \"september_mark\": 85,\n  \"october_mark\": 85\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4315,7 +4334,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/create_tuition_fee_payment",
+            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/tuition_fee_payment/init",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4328,12 +4347,165 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"academic_year_name\": \"2026\",\n  \"fee_type\": \"REGULAR\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_key\": \"2026-01\"\n}",
+              "raw": "{\n  \"academic_year_name\": \"2026\",\n  \"fee_type\": \"MONTHLY_TUITION_FEE\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_name\": \"JANUARY\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Tuition Fee Payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/confirm",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "tran_id",
+                  "value": "{{tran_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "val_id",
+                  "value": "{{val_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "risk_title",
+                  "value": "{{risk_title}}",
+                  "type": "text"
+                },
+                {
+                  "key": "card_type",
+                  "value": "{{card_type}}",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "{{amount}}",
+                  "type": "text"
+                },
+                {
+                  "key": "value_a",
+                  "value": "{{student_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "value_b",
+                  "value": "{{billing_period_name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sessionkey",
+                  "value": "{{sessionkey}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SSLCommerz IPN Notification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/ipn",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "status",
+                  "value": "VALID",
+                  "type": "text"
+                },
+                {
+                  "key": "tran_id",
+                  "value": "{{tran_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "val_id",
+                  "value": "{{val_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "{{amount}}",
+                  "type": "text"
+                },
+                {
+                  "key": "currency_type",
+                  "value": "BDT",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fail Tuition Fee Payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/fail",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "tran_id",
+                  "value": "{{tran_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "error",
+                  "value": "Payment declined by the issuer.",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Tuition Fee Payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/tuition_fee/cancel",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "tran_id",
+                  "value": "{{tran_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "reason",
+                  "value": "Customer cancelled the payment.",
+                  "type": "text"
+                }
+              ]
             }
           },
           "response": []
