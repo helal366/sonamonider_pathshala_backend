@@ -51,14 +51,104 @@ const createAcademicResult = async (
     cleanRole === "ADMIN" ||
     cleanRole === "SUPER_ADMIN"
   ) {
+    const managementStaff = await prisma.managementStaff.findFirst({
+      where: {
+        id: payload.required_id,
+        current_role: cleanRole,
+        current_position: {
+          position_name: cleanPosition,
+        },
+      },
+      select: {
+        current_position: {
+          select: { position_name: true },
+        },
+        current_role: true,
+        academic_result: {
+          select: { id: true },
+        },
+      },
+    });
+    if (!managementStaff) {
+      throw new AppError(
+        `Management staff with role ${cleanRole} and position ${cleanPosition} not found.`,
+        StatusCodes.NOT_FOUND,
+      );
+    }
+    if (managementStaff.academic_result && managementStaff.academic_result.id) {
+      throw new AppError(
+        `Academic result already exists.`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
     targetPrismaModel = "managementStaff";
     targetFieldName = "management_staff";
     auditEntityName = "managementStaff";
   } else if (cleanRole === "ACADEMIC" || cleanRole === "TEACHER_ADMIN") {
+    const academicStaff = await prisma.academicStaff.findFirst({
+      where: {
+        id: payload.required_id,
+        current_role: cleanRole,
+        current_position: {
+          position_name: cleanPosition,
+        },
+      },
+      select: {
+        current_position: {
+          select: { position_name: true },
+        },
+        current_role: true,
+        academic_result: {
+          select: { id: true },
+        },
+      },
+    });
+    if (!academicStaff) {
+      throw new AppError(
+        `Academic staff with role ${cleanRole} and position ${cleanPosition} not found.`,
+        StatusCodes.NOT_FOUND,
+      );
+    }
+    if (academicStaff.academic_result && academicStaff.academic_result.id) {
+      throw new AppError(
+        `Academic result already exists.`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
     targetPrismaModel = "academicStaff";
     targetFieldName = "academic_staff";
     auditEntityName = "academicStaff";
   } else if (cleanRole === "GOVERNING_BODY") {
+    const governingBody = await prisma.governingBody.findFirst({
+      where: {
+        id: payload.required_id,
+        current_role: cleanRole,
+        current_position: {
+          position_name: cleanPosition,
+        },
+      },
+      select: {
+        current_position: {
+          select: { position_name: true },
+        },
+        current_role: true,
+        academic_result: {
+          select: { id: true },
+        },
+      },
+    });
+    if (!governingBody) {
+      throw new AppError(
+        `Governing body with role ${cleanRole} and position ${cleanPosition} not found.`,
+        StatusCodes.NOT_FOUND,
+      );
+    }
+    if (governingBody.academic_result && governingBody.academic_result.id) {
+      throw new AppError(
+        `Academic result already exists.`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
     targetPrismaModel = "governingBody";
     targetFieldName = "governing_body";
     auditEntityName = "governingBody";
@@ -194,37 +284,30 @@ const updateAcademicResultField = async (
 // ==========================================
 const getAllAcademicResults = async () => {
   // 1. get all academic results with person's basic info.
+  const staffSheet = {
+    current_role: true,
+    current_position: { select: { position_name: true } },
+    user_primary_data: {
+      select: {
+        full_name: true,
+        mobile_number: true,
+        email: true,
+      },
+    },
+  };
   const academicResults = await prisma.academicResult.findMany({
     include: {
       management_staff: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          current_role: true,
-          current_position: { select: { position_name: true } },
-        },
+        select: staffSheet,
       },
       academic_staff: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          current_role: true,
-          current_position: { select: { position_name: true } },
-        },
+        select: staffSheet,
       },
       governing_body: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          user_primary_data: {
-            select: { current_role: true, current_position: true },
-          },
-        },
+        select: staffSheet,
       },
     },
+    orderBy: { created_at: "desc" },
   });
   return academicResults;
 };
@@ -234,36 +317,28 @@ const getAllAcademicResults = async () => {
 // ================================================
 const getSingleAcademicResult = async (academic_result_id: string) => {
   // 1. get the single academic result
+    const staffSheet = {
+    current_role: true,
+    current_position: { select: { position_name: true } },
+    user_primary_data: {
+      select: {
+        full_name: true,
+        mobile_number: true,
+        email: true,
+      },
+    },
+  };
   const singleAcademicResult = await prisma.academicResult.findUnique({
     where: { id: academic_result_id },
     include: {
       management_staff: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          current_role: true,
-          current_position: { select: { position_name: true } },
-        },
+        select: staffSheet,
       },
       academic_staff: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          current_role: true,
-          current_position: { select: { position_name: true } },
-        },
+        select: staffSheet,
       },
       governing_body: {
-        select: {
-          full_name: true,
-          mobile_number: true,
-          email: true,
-          user_primary_data: {
-            select: { current_role: true, current_position: true },
-          },
-        },
+        select: staffSheet,
       },
     },
   });
