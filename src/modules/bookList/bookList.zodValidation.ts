@@ -1,4 +1,4 @@
-import { Department, ExamSubjectName, Section, Version } from "#db-client";
+import { Department, Section, Version } from "#db-client";
 import z4 from "zod/v4";
 
 // =====================================================================
@@ -63,6 +63,11 @@ const createBookListZodSchema = z4.object({
           : "Invalid department format.",
     })
     .default("GENERAL"),
+  subject_group: z4
+    .string({ error: "Invalid subject group format." })
+    .trim()
+    .min(1, "Subject group is required.")
+    .optional(),
 });
 export type TCreateBookListZodSchema = z4.infer<typeof createBookListZodSchema>;
 
@@ -142,12 +147,14 @@ const updateBookListSingleFieldZodSchema = z4.discriminatedUnion("field", [
   z4.object({
     field: z4.literal("subject_group"),
     value: z4
-      .enum(ExamSubjectName, {
+      .string({
         error: (issue) =>
           issue.input === undefined
             ? "Subject group is required."
             : "Invalid subject group format.",
       })
+      .trim()
+      .min(1, "Subject group is required.")
       .nullable(),
   }),
   z4.object({

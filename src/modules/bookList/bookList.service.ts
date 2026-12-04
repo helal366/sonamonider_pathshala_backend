@@ -23,6 +23,7 @@ const createBookList = async (
     section,
     version,
     department,
+    subject_group,
   } = payload;
 
   return await prisma.$transaction(async (transaction) => {
@@ -33,6 +34,25 @@ const createBookList = async (
     // Check class existance
     if (!classExists) {
       throw new AppError(`Class not found.`, StatusCodes.NOT_FOUND);
+    }
+    if (subject_group) {
+      const examSubject = await transaction.examSubject.findFirst({
+        where: {
+          class_id: classExists.id,
+          section,
+          version,
+          department,
+          exam_subject_name: subject_group,
+          is_active: true,
+        },
+        select: { id: true },
+      });
+      if (!examSubject) {
+        throw new AppError(
+          `Exam subject not found for the provided class, section, version, and department.`,
+          StatusCodes.NOT_FOUND,
+        );
+      }
     }
 
     // Find for duplicate entry
@@ -45,6 +65,7 @@ const createBookList = async (
         section,
         version,
         department,
+        subject_group,
       },
     });
     // Check duplicate entry
@@ -65,6 +86,7 @@ const createBookList = async (
         section,
         version,
         department,
+        subject_group,
         created_by_id: LoggedInUser.user_id,
       },
     });
@@ -85,6 +107,7 @@ const createBookList = async (
           section,
           version,
           department,
+          subject_group,
         },
       },
     });
@@ -258,6 +281,25 @@ const updateBookListSingleField = async (
             `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
+        }
+        if (value !== null) {
+          const examSubject = await transaction.examSubject.findFirst({
+            where: {
+              class_id: bookList.class_id,
+              section: bookList.section,
+              version: bookList.version,
+              department: bookList.department,
+              exam_subject_name: value,
+              is_active: true,
+            },
+            select: { id: true },
+          });
+          if (!examSubject) {
+            throw new AppError(
+              `Exam subject not found for this book's class, section, version, and department.`,
+              StatusCodes.NOT_FOUND,
+            );
+          }
         }
         updateData = { subject_group: value };
         oldValue = { subject_group: bookList.subject_group };

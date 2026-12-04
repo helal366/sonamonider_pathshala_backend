@@ -79,3 +79,43 @@ i have updated the zod and route file of coCurricularActivitiesMark module. the 
 ### card type:
 * "card_type": "VISA-Dutch Bangla",    "status": "VALID",        "risk_level": "0",   "risk_title": "Safe"
 *
+
+
+***********************************************************
+- COMMAND FOR EXAM SUBJECTS:
+check seed folder and all the seed files.
+i have created a folder names seedExamSubject.
+create function for the folder.
+
+- exam subjects for playgroup madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
+
+- exam subjects for playgroup school are: ENGLISH, MATHEMATICS, BENGALI.
+
+- exam subjects for nursery madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
+
+- exam subjects for nursery school are: ENGLISH, MATHEMATICS, BENGALI.
+
+- exam subjects for grade one madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI, TEACHING_OF_ISLAM
+
+- exam subjects for grade one school are: ENGLISH, MATHEMATICS, BENGALI,
+
+- exam subjects for grade two madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI, TEACHING_OF_ISLAM
+
+- exam subjects for grade two school are: ENGLISH, MATHEMATICS, BENGALI,
+
+- exam subjects for grade three madrasha are: ARABIC, AQAEED & FIQH, ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES
+
+- exam subjects for grade three school are: ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES ***************************************
+
+***************** FOUR 
+
+- exam subjects for grade five madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED & FIQH, ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES
+
+- exam subjects for grade five school are: ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES, ISLAM & MORAL EDUCATION
+
+*********************** SIX
+
+- exam subjects for grade eight madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED & FIQH, ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH AND GLOBAL STUDIES, ICT, AGRICULTURE, HOME SCIENCE
+
+- exam subjects for grade eight school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH AND GLOBAL STUDIES, ICT, AGRICULTURE, HOME SCIENCE, ISLAM & MORAL EDUCATION
+

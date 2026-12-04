@@ -145,9 +145,9 @@ model ExamSubject {
 
   section           Section
   version           Version
-  department        Department      @default(GENERAL)
-  exam_subject_name ExamSubjectName
-  is_active         Boolean         @default(true)
+  department        Department @default(GENERAL)
+  exam_subject_name String
+  is_active         Boolean    @default(true)
 
   half_yearly_exam_marks HalfYearlyExamMark[]
   annual_exam_marks      AnnualExamMark[]

@@ -36,11 +36,11 @@ model StudentFeePayment {
   billing_frequency      BillingFrequency
   billing_period_name    Month?
   billing_period_key     String?
-  amount_paid            Decimal          @db.Decimal(10, 2)
-  paid_at                DateTime?        @default(now())
-  receipt_number         String?          @unique
+  amount_paid            Decimal             @db.Decimal(10, 2)
+  paid_at                DateTime?           @default(now())
+  receipt_number         String?             @unique
   online_payment_gateway String?
-  online_tran_id         String?          @unique
+  online_tran_id         String?             @unique
   online_payment_status  OnlinePaymentStatus @default(SUCCESS)
   online_tran_date       DateTime?
   online_cancel_reason   String?
