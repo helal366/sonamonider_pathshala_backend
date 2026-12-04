@@ -1,7 +1,7 @@
-import { prisma } from "../../lib/prisma.js";
-import { runInitialSeedPositionStaff } from "./seedStaff/seedStaff.js";
-import { runInitialClassSubject } from "./seedClassSubject/seedClassSubject.js";
-import { runStandardStudentFeeRateSeed } from "./seedStandardStudentFeeRate/seedStandardStudentFeeRates.js";
+import { prisma } from "../../../lib/prisma.js";
+import { runInitialSeedPositionStaff } from "../seedStaff/seedStaff.js";
+import { runInitialClassSubject } from "../seedClassSubject/seedClassSubject.js";
+import { runStandardStudentFeeRateSeed } from "../seedStandardStudentFeeRate/seedStandardStudentFeeRates.js";
 
 const main = async () => {
   await prisma.$connect();

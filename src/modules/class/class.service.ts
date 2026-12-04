@@ -33,6 +33,11 @@ const createClassName = async (
           connect: { id: loggedInUser.user_id },
         },
       },
+      select: {
+        id: true,
+        class_name: true,
+        is_active_class: true,
+      },
     });
 
     await tx.auditLog.create({
@@ -42,7 +47,7 @@ const createClassName = async (
         action: "CREATE",
         changed_by: { connect: { id: loggedInUser.user_id } },
         old_value: Prisma.JsonNull,
-        new_value:  toAuditJson(createdNewClass),
+        new_value: toAuditJson(createdNewClass),
       },
     });
     return createdNewClass;
@@ -73,7 +78,14 @@ const deleteClassName = async (
       );
     }
 
-    const deleteClassData = await tx.class.delete({ where: { id: class_id } });
+    const deleteClassData = await tx.class.delete({
+      where: { id: class_id },
+      select: {
+        id: true,
+        class_name: true,
+        is_active_class: true,
+      },
+    });
     await tx.auditLog.create({
       data: {
         entity_id: class_id,
@@ -110,6 +122,11 @@ const updateClassField = async (
         [field]: value,
         updated_by: { connect: { id: loggedInUser.user_id } },
       },
+      select: {
+        id: true,
+        class_name: true,
+        is_active_class: true,
+      },
     });
 
     await tx.auditLog.create({
@@ -136,9 +153,10 @@ const getAllClassNames = async () => {
     select: {
       id: true,
       class_name: true,
+      is_active_class: true,
     },
   });
-  return classes
+  return classes;
 };
 
 // =============================================
@@ -147,7 +165,10 @@ const getAllClassNames = async () => {
 const getSingleClassByClassId = async (class_id: string) => {
   const classById = await prisma.class.findUnique({
     where: { id: class_id },
-    include: {
+    select: {
+      id: true,
+      class_name: true,
+      is_active_class: true,
       grade_group_teacher: {
         select: {
           user_primary_data: {
@@ -174,13 +195,19 @@ const getSingleClassByClassId = async (class_id: string) => {
           section: true,
           version: true,
           department: true,
-          class: {
+                    class: {
             select: {
-              class_name: true
-            }
-          }
-        },
+              class_name: true,
+            },
+          },
+        }
       },
+      exam_Subjects: {
+        select: {
+          id: true,
+          exam_subject_name: true
+        }
+      }
     },
   });
   if (!classById) {

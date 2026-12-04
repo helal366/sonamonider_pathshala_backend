@@ -1,10 +1,10 @@
-import { prisma } from "../../lib/prisma.js";
-import { runStudent3Seeding } from "./seedStudent/seedStudent3.js";
+import { prisma } from "../../../lib/prisma.js";
+import { runStudent1Seeding } from "../seedStudent/seedStudent1.js";
 
 const main = async () => {
   await prisma.$connect();
 
-  await runStudent3Seeding();
+  await runStudent1Seeding();
 };
 
 main()
