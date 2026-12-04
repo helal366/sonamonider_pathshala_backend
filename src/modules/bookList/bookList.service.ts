@@ -157,6 +157,7 @@ const updateBookListSingleField = async (
     let publisher = bookList.publisher;
     let section = bookList.section;
     let version = bookList.version;
+    let isBookActive = bookList.isBookActive;
     let updateData: Prisma.BooklistUpdateInput;
     let oldValue: Prisma.InputJsonObject;
     let newValue: Prisma.InputJsonObject;
@@ -165,7 +166,7 @@ const updateBookListSingleField = async (
       case "book_name":
         if (bookList.book_name === value) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -177,7 +178,7 @@ const updateBookListSingleField = async (
       case "publisher":
         if (bookList.publisher === value) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -189,7 +190,7 @@ const updateBookListSingleField = async (
       case "isBookMain":
         if (bookList.isBookMain === value) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -206,7 +207,7 @@ const updateBookListSingleField = async (
         }
         if (bookList.class_id === targetClass.id) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -219,7 +220,7 @@ const updateBookListSingleField = async (
       case "section":
         if (bookList.section === value) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -231,7 +232,7 @@ const updateBookListSingleField = async (
       case "version":
         if (bookList.version === value) {
           throw new AppError(
-            `Field value already exists`,
+            `Field value is similar to existing value`,
             StatusCodes.CONFLICT,
           );
         }
@@ -240,6 +241,39 @@ const updateBookListSingleField = async (
         oldValue = { version: bookList.version };
         newValue = { version: value };
         break;
+      case "department":
+        if (bookList.department === value) {
+          throw new AppError(
+            `Field value is similar to existing value`,
+            StatusCodes.CONFLICT,
+          );
+        }
+        updateData = { department: value };
+        oldValue = { department: bookList.department };
+        newValue = { department: value };
+        break;
+      case "subject_group":
+        if (bookList.subject_group === value) {
+          throw new AppError(
+            `Field value is similar to existing value`,
+            StatusCodes.CONFLICT,
+          );
+        }
+        updateData = { subject_group: value };
+        oldValue = { subject_group: bookList.subject_group };
+        newValue = { subject_group: value };
+        break;
+      case "isBookActive":
+        if (bookList.isBookActive === value) {
+          throw new AppError(
+            `Field value is similar to existing value`,
+            StatusCodes.CONFLICT,
+          );
+        }
+        isBookActive = value;
+        updateData = { isBookActive: value };
+        oldValue = { isBookActive: bookList.isBookActive };
+        newValue = { isBookActive: value };
     }
 
     // Find duplicate of the provided field value
@@ -263,6 +297,18 @@ const updateBookListSingleField = async (
     const updated = await transaction.booklist.update({
       where: { id: bookListId },
       data: updateData,
+      select: {
+        id: true,
+        book_name: true,
+        publisher: true,
+        isBookActive: true,
+        isBookMain: true,
+        subject_group: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+      },
     });
     // Create audit log
     await transaction.auditLog.create({
@@ -289,18 +335,19 @@ const getAllBookList = async () => {
         class_name: "desc",
       },
     },
-    select: {
-      id: true,
-      book_name: true,
-      publisher: true,
-      isBookActive: true,
-      isBookMain: true,
-      subject_group: true,
-      section: true,
-      version: true,
-      department: true,
-      class: { select: { class_name: true } },
-    },
+     select: {
+        id: true,
+        book_name: true,
+        publisher: true,
+        isBookActive: true,
+        isBookMain: true,
+        subject_group: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+        class: { select: { class_name: true } },
+      },
   });
 };
 
@@ -321,13 +368,14 @@ const getBookListByClass = async (class_id: string) => {
     // Get book list by class
     return transaction.booklist.findMany({
       where: { class_id },
-      select: {
+       select: {
         id: true,
         book_name: true,
         publisher: true,
         isBookActive: true,
         isBookMain: true,
         subject_group: true,
+        class_id: true,
         section: true,
         version: true,
         department: true,
@@ -345,13 +393,14 @@ const getSingleBookList = async (bookListId: string) => {
     // Find the book list
     const bookList = await transaction.booklist.findUnique({
       where: { id: bookListId },
-      select: {
+       select: {
         id: true,
         book_name: true,
         publisher: true,
         isBookActive: true,
         isBookMain: true,
         subject_group: true,
+        class_id: true,
         section: true,
         version: true,
         department: true,
@@ -373,7 +422,22 @@ const getSingleBookList = async (bookListId: string) => {
 // GET BOOK LIST BY PUBLISHER SERVICE LAYER
 // =====================================================================
 const getBookListPublisher = async (publisher: string) => {
-  return await prisma.booklist.findMany({ where: { publisher } });
+  return await prisma.booklist.findMany({ 
+    where: { publisher },
+    select: {
+        id: true,
+        book_name: true,
+        publisher: true,
+        isBookActive: true,
+        isBookMain: true,
+        subject_group: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+        class: { select: { class_name: true } },
+      },
+  });
 };
 export const bookListServices = {
   createBookList,

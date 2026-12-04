@@ -1,4 +1,4 @@
-import { Department, Section, Version } from "#db-client";
+import { Department, ExamSubjectName, Section, Version } from "#db-client";
 import z4 from "zod/v4";
 
 // =====================================================================
@@ -55,15 +55,16 @@ const createBookListZodSchema = z4.object({
         ? "Version is required."
         : "Invalid version format.",
   }),
-  department: z4.enum(Department, {
-    error: (issue) =>
-      issue.input === undefined
-        ? "Department is required."
-        : "Invalid department format.",
-  }).default("GENERAL"),
+  department: z4
+    .enum(Department, {
+      error: (issue) =>
+        issue.input === undefined
+          ? "Department is required."
+          : "Invalid department format.",
+    })
+    .default("GENERAL"),
 });
 export type TCreateBookListZodSchema = z4.infer<typeof createBookListZodSchema>;
-
 
 // =====================================================================
 // UPDATE BOOK LIST SINGLE FIELD ZOD SCHEMA
@@ -129,6 +130,32 @@ const updateBookListSingleFieldZodSchema = z4.discriminatedUnion("field", [
           : "Invalid version format.",
     }),
   }),
+  z4.object({
+    field: z4.literal("department"),
+    value: z4.enum(Department, {
+      error: (issue) =>
+        issue.input === undefined
+          ? "Department is required."
+          : "Invalid department format.",
+    }),
+  }),
+  z4.object({
+    field: z4.literal("subject_group"),
+    value: z4
+      .enum(ExamSubjectName, {
+        error: (issue) =>
+          issue.input === undefined
+            ? "Subject group is required."
+            : "Invalid subject group format.",
+      })
+      .nullable(),
+  }),
+  z4.object({
+    field: z4.literal("isBookActive"),
+    value: z4.boolean({
+      error: "Book activity is a boolean.",
+    }),
+  }),
 ]);
 export type TUpdateBookListSingleFieldZodSchema = z4.infer<
   typeof updateBookListSingleFieldZodSchema
@@ -143,7 +170,6 @@ const getBookListsByClassIdParamsZodSchema = z4.object({
 export type TGetBookListsByClassIdParamsZodSchema = z4.infer<
   typeof getBookListsByClassIdParamsZodSchema
 >;
-
 
 // =====================================================================
 // GET BOOK LIST BY PUBLISHER ROUTE

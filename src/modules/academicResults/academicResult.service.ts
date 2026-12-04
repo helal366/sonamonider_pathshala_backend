@@ -8,7 +8,8 @@ import {
 } from "./academicResult.zodValidation";
 import { prisma } from "../../lib/prisma";
 import { academicResultHelper } from "./academicResult.helperFunction";
-import { Prisma } from "#db-client";
+import { Prisma, Role } from "#db-client";
+import { ISelectedData, IWhereData } from "./academicResult.interface";
 
 // =============================================
 // CREATE ACADEMIC RESULT SERVICE LAYER
@@ -17,7 +18,7 @@ const createAcademicResult = async (
   payload: TCreateAcademicResultZodSchema,
   loggedInUser: TLoggedInUser,
 ) => {
-  const cleanRole = payload.role_name.trim().toUpperCase();
+  const cleanRole = payload.role_name.trim().toUpperCase() as Role;
   const cleanPosition = payload.position_name.trim().toUpperCase();
 
   // 2. Validate role-position relationship
@@ -31,146 +32,59 @@ const createAcademicResult = async (
     );
   }
   // 4. Check role name to find the target field name
-  let targetPrismaModel:
-    | "managementStaff"
-    | "academicStaff"
-    | "governingBody"
-    | undefined;
-  let targetFieldName:
-    | "management_staff"
-    | "academic_staff"
-    | "governing_body"
-    | undefined;
-  let auditEntityName:
-    | "managementStaff"
-    | "academicStaff"
-    | "governingBody"
-    | undefined;
-  if (
-    cleanRole === "MANAGEMENT" ||
-    cleanRole === "ADMIN" ||
-    cleanRole === "SUPER_ADMIN"
-  ) {
-    const managementStaff = await prisma.managementStaff.findFirst({
-      where: {
-        id: payload.required_id,
-        current_role: cleanRole,
-        current_position: {
-          position_name: cleanPosition,
-        },
-      },
-      select: {
-        current_position: {
-          select: { position_name: true },
-        },
-        current_role: true,
-        academic_result: {
-          select: { id: true },
-        },
-      },
-    });
-    if (!managementStaff) {
-      throw new AppError(
-        `Management staff with role ${cleanRole} and position ${cleanPosition} not found.`,
-        StatusCodes.NOT_FOUND,
-      );
-    }
-    if (managementStaff.academic_result && managementStaff.academic_result.id) {
-      throw new AppError(
-        `Academic result already exists.`,
-        StatusCodes.BAD_REQUEST,
-      );
-    }
-    targetPrismaModel = "managementStaff";
-    targetFieldName = "management_staff";
-    auditEntityName = "managementStaff";
-  } else if (cleanRole === "ACADEMIC" || cleanRole === "TEACHER_ADMIN") {
-    const academicStaff = await prisma.academicStaff.findFirst({
-      where: {
-        id: payload.required_id,
-        current_role: cleanRole,
-        current_position: {
-          position_name: cleanPosition,
-        },
-      },
-      select: {
-        current_position: {
-          select: { position_name: true },
-        },
-        current_role: true,
-        academic_result: {
-          select: { id: true },
-        },
-      },
-    });
-    if (!academicStaff) {
-      throw new AppError(
-        `Academic staff with role ${cleanRole} and position ${cleanPosition} not found.`,
-        StatusCodes.NOT_FOUND,
-      );
-    }
-    if (academicStaff.academic_result && academicStaff.academic_result.id) {
-      throw new AppError(
-        `Academic result already exists.`,
-        StatusCodes.BAD_REQUEST,
-      );
-    }
-    targetPrismaModel = "academicStaff";
-    targetFieldName = "academic_staff";
-    auditEntityName = "academicStaff";
-  } else if (cleanRole === "GOVERNING_BODY") {
-    const governingBody = await prisma.governingBody.findFirst({
-      where: {
-        id: payload.required_id,
-        current_role: cleanRole,
-        current_position: {
-          position_name: cleanPosition,
-        },
-      },
-      select: {
-        current_position: {
-          select: { position_name: true },
-        },
-        current_role: true,
-        academic_result: {
-          select: { id: true },
-        },
-      },
-    });
-    if (!governingBody) {
-      throw new AppError(
-        `Governing body with role ${cleanRole} and position ${cleanPosition} not found.`,
-        StatusCodes.NOT_FOUND,
-      );
-    }
-    if (governingBody.academic_result && governingBody.academic_result.id) {
-      throw new AppError(
-        `Academic result already exists.`,
-        StatusCodes.BAD_REQUEST,
-      );
-    }
-    targetPrismaModel = "governingBody";
-    targetFieldName = "governing_body";
-    auditEntityName = "governingBody";
-  }
+  let targetPrismaModel: "managementStaff" | "academicStaff" | "governingBody" =
+    academicResultHelper.findStaffTable(cleanRole);
+  const targetFieldName = {
+    managementStaff: "management_staff",
+    academicStaff: "academic_staff",
+    governingBody: "governing_body",
+  }[targetPrismaModel];
+  const auditEntityName = targetPrismaModel
+  const seletedData: ISelectedData = {
+    current_position: {
+      select: { position_name: true },
+    },
+    current_role: true,
+    academic_result: {
+      select: { id: true },
+    },
+  };
+  const whereData: IWhereData = {
+    id: payload.required_id,
+    current_role: cleanRole,
+    current_position: {
+      position_name: cleanPosition,
+    },
+  };
 
-  if (!targetFieldName || !targetPrismaModel || !auditEntityName) {
-    throw new AppError(`Invalid role.`, StatusCodes.BAD_REQUEST);
-  }
-  // 5. create payloadData for create academicResult
-  const createPayloadData = academicResultHelper.createPayload(payload);
-
-  // 6. dynamic existance check of the record
-  const profileModelDelegate = prisma[targetPrismaModel] as any;
-  const existingProfile = await profileModelDelegate.findUnique({
-    where: { id: payload.required_id },
+  const staffModel = (prisma as any)[targetPrismaModel];
+  const staffData = await staffModel.findFirst({
+    where: whereData,
+    select: seletedData,
   });
-  if (!existingProfile) {
+  const staffName =
+    targetPrismaModel === "managementStaff"
+      ? "Management Staff"
+      : targetPrismaModel === "academicStaff"
+        ? "Academic Staff"
+        : "Governing Body";
+  if (!staffData) {
     throw new AppError(
-      `Profile record not found in ${auditEntityName} for ID: ${payload.required_id}`,
+      `${staffName} with role ${cleanRole} and position ${cleanPosition} not found.`,
       StatusCodes.NOT_FOUND,
     );
   }
+
+  if (staffData.academic_result && staffData.academic_result.id) {
+    throw new AppError(
+      "Academic result already exists.",
+      StatusCodes.BAD_REQUEST,
+    );
+  }
+
+  // 5. create payloadData for create academicResult
+  const createPayloadData = academicResultHelper.createPayload(payload);
+
   return await prisma.$transaction(async (tx) => {
     // 7. create Academic Result
     const academicResult = await tx.academicResult.create({
@@ -184,10 +98,7 @@ const createAcademicResult = async (
     await tx.auditLog.create({
       data: {
         entity_id: academicResult.id,
-        entity_name:
-          auditEntityName === "managementStaff"
-            ? "managementStaff"
-            : auditEntityName,
+        entity_name: auditEntityName,
         action: "CREATE",
         changed_by: { connect: { id: loggedInUser.user_id } },
         old_value: Prisma.JsonNull,
@@ -317,7 +228,7 @@ const getAllAcademicResults = async () => {
 // ================================================
 const getSingleAcademicResult = async (academic_result_id: string) => {
   // 1. get the single academic result
-    const staffSheet = {
+  const staffSheet = {
     current_role: true,
     current_position: { select: { position_name: true } },
     user_primary_data: {
@@ -374,7 +285,7 @@ const getAcademicResultByStaffId = async (
       StatusCodes.NOT_FOUND,
     );
   }
-  return staffData;
+  return staffData.academic_result;
 };
 export const academicResultServices = {
   createAcademicResult,

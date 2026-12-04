@@ -6,6 +6,7 @@ import {
   TCreateAddressZodSchema,
   TDeleteAddressZodSchema,
   TUpdateAddressFieldZodSchema,
+  TUpdateAddressZodSchema,
 } from "./address.zodValidation.js";
 import { Prisma } from "#db-client";
 import { AddressOwnerType, AddressType } from "./address.interface.js";
@@ -228,8 +229,156 @@ const updateUserAddressFiled = async (
   });
 };
 
+// ============================================================
+// GET ALL ADDRESSES SERVICE LAYER
+// ============================================================
+const getAllAddresses = async () => {
+  const [presentAddresses, permanentAddresses] = await Promise.all([
+    prisma.presentAddress.findMany({ orderBy: { created_at: "desc" } }),
+    prisma.permanentAddress.findMany({ orderBy: { created_at: "desc" } }),
+  ]);
+
+  return {
+    present_addresses: presentAddresses,
+    permanent_addresses: permanentAddresses,
+  };
+};
+
+// ============================================================
+// GET ADDRESS BY ADDRESS ID SERVICE LAYER
+// ============================================================
+const getAddressById = async (address_id: string) => {
+  const presentAddress = await prisma.presentAddress.findUnique({
+    where: { id: address_id },
+  });
+  if (presentAddress) {
+    return { address_type: AddressType.PRESENT, address: presentAddress };
+  }
+
+  const permanentAddress = await prisma.permanentAddress.findUnique({
+    where: { id: address_id },
+  });
+  if (permanentAddress) {
+    return {
+      address_type: AddressType.PERMANENT,
+      address: permanentAddress,
+    };
+  }
+
+  throw new AppError("Address not found.", StatusCodes.NOT_FOUND);
+};
+
+// ============================================================
+// GET PRESENT AND PERMANENT ADDRESSES BY OWNER ID
+// ============================================================
+const getAddressesByOwnerId = async (
+  owner_type: AddressOwnerType,
+  required_id: string,
+) => {
+  if (owner_type === AddressOwnerType.USER) {
+    const user = await prisma.user.findUnique({
+      where: { id: required_id },
+      select: {
+        present_address: true,
+        permanent_address: true,
+      },
+    });
+    if (!user) {
+      throw new AppError("User not found.", StatusCodes.NOT_FOUND);
+    }
+    return {
+      present_address: user.present_address,
+      permanent_address: user.permanent_address,
+    };
+  }
+
+  const spouseInformation = await prisma.spouseInformation.findUnique({
+    where: { id: required_id },
+    select: {
+      present_address: true,
+      permanent_address: true,
+    },
+  });
+  if (!spouseInformation) {
+    throw new AppError("Spouse information not found.", StatusCodes.NOT_FOUND);
+  }
+  return {
+    present_address: spouseInformation.present_address,
+    permanent_address: spouseInformation.permanent_address,
+  };
+};
+
+// ============================================================
+// UPDATE COMPLETE ADDRESS SERVICE LAYER
+// ============================================================
+const updateAddress = async (
+  loggedInUser: TLoggedInUser,
+  payload: TUpdateAddressZodSchema,
+  required_id: string,
+) => {
+  const { owner_type, address_type, ...addressData } = payload;
+
+  const addressId = await addressHelperFunctions.findAddressIdHelperFunction(
+    owner_type,
+    required_id,
+    address_type,
+  );
+
+  return prisma.$transaction(async (transaction) => {
+    const oldAddress = await {
+      [AddressType.PRESENT]: (id: string) =>
+        transaction.presentAddress.findUnique({ where: { id } }),
+      [AddressType.PERMANENT]: (id: string) =>
+        transaction.permanentAddress.findUnique({ where: { id } }),
+    }[address_type](addressId);
+
+    if (!oldAddress) {
+      throw new AppError("Address not found.", StatusCodes.NOT_FOUND);
+    }
+
+    const updatedAddress =
+      address_type === AddressType.PRESENT
+        ? await transaction.presentAddress.update({
+            where: { id: addressId },
+            data: {
+              ...addressData,
+              updated_by: { connect: { id: loggedInUser.user_id } },
+            },
+          })
+        : await transaction.permanentAddress.update({
+            where: { id: addressId },
+            data: {
+              ...addressData,
+              updated_by: { connect: { id: loggedInUser.user_id } },
+            },
+          });
+
+    await transaction.auditLog.create({
+      data: {
+        entity_id: addressId,
+        entity_name:
+          address_type === AddressType.PRESENT
+            ? "presentAddress"
+            : "permanentAddress",
+        action: "UPDATE",
+        old_value: oldAddress as unknown as Prisma.InputJsonValue,
+        new_value: updatedAddress as unknown as Prisma.InputJsonValue,
+        changed_by: {
+          connect: { id: loggedInUser.user_id },
+        },
+      },
+    });
+
+    return updatedAddress;
+  });
+};
+
 export const userAddressServices = {
   createAddress,
   deleteAddress,
   updateUserAddressFiled,
+  getAllAddresses,
+  getAddressById,
+  getAddressesByOwnerId,
+  updateAddress,
 };

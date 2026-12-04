@@ -122,6 +122,10 @@ const updateArabicSubject = async (
           arabic_subject_name: arabicSubjectName,
           updated_by_id: loggedInUser.user_id,
         },
+        select: {
+          id: true,
+          arabic_subject_name: true
+        }
       });
 
       await tx.auditLog.create({

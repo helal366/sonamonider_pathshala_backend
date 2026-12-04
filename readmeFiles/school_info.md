@@ -277,9 +277,11 @@ NURANI_AMPARA: শুরু থেকে শেষ পর্যন্ত
 - Martial arts/Karate
 - Swimming
 
--- AddUniqueConstraintForSingleResponsibleTeacher
-CREATE UNIQUE INDEX student_single_active_responsibility_idx
-ON "students_responsibility" ("student_id")
-WHERE "isActive" = true;
+### AddressOwnerType 
+- USER
+- SPOUSE_INFORMATION
 
-pnpm exec prisma validate
+### AddressType 
+- PRESENT
+- PERMANENT
+

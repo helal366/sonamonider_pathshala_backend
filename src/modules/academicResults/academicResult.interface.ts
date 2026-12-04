@@ -1,3 +1,5 @@
+import { Role } from "#db-client";
+
 export const AcademicResult_Update_Fields = [
   "ssc_result",     
   "dakhil_result",  
@@ -17,3 +19,23 @@ export const Staff_Role_Name = [
   "ACADEMIC", 
   "GOVERNING_BODY",
 ] as const
+
+export   interface IWhereData {
+    id: string;
+    current_role: Role;
+    current_position: { position_name: string };
+  }
+
+export interface ISelectedData {
+  current_position: {
+    select: {
+      position_name: boolean;
+    };
+  };
+  current_role: boolean;
+  academic_result: {
+    select: {
+      id: boolean;
+    };
+  };
+}

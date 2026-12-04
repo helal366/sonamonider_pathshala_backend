@@ -133,20 +133,11 @@ const updateAcademicStaffField = async (
       );
     }
 
-    // CHECK ARRAY FIELDS
-    let cleanValue: number | string[];
-    if (field === "alternative_contact_no") {
-      cleanValue = [...academicStaff.alternative_contact_no, value];
-    } else if (field === "extra_curricular_activities") {
-      cleanValue = [...academicStaff.extra_curricular_activities, value];
-    } else {
-      cleanValue = value;
-    }
     // UPDATE ACADEMIC STAFF FIELD
     const updated = await tx.academicStaff.update({
       where: { id: academicStaff_id },
       data: {
-        [field]: cleanValue,
+        [field]: value,
       },
     });
 
@@ -161,7 +152,7 @@ const updateAcademicStaffField = async (
           [field]: academicStaff[field as keyof typeof academicStaff],
         },
         new_value: {
-          [field]: cleanValue,
+          [field]: value,
         },
       },
     });

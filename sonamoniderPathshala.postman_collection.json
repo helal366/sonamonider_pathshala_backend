@@ -20,6 +20,14 @@
       "value": "00000000-0000-4000-8000-000000000001"
     },
     {
+      "key": "requiredId",
+      "value": "00000000-0000-4000-8000-000000000033"
+    },
+    {
+      "key": "addressId",
+      "value": "00000000-0000-4000-8000-000000000034"
+    },
+    {
       "key": "generalPeriodId",
       "value": "00000000-0000-4000-8000-000000000027"
     },
@@ -727,7 +735,7 @@
           "response": []
         },
         {
-          "name": "DELETE Address/Delete Address/userId",
+          "name": "DELETE Address/Delete Address/requiredId",
           "request": {
             "method": "DELETE",
             "header": [
@@ -736,7 +744,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/user/address/delete_address/{{userId}}",
+            "url": "{{baseUrl}}/api/v1/smps/user/address/delete_address/{{requiredId}}",
             "auth": {
               "type": "noauth"
             },
@@ -753,7 +761,7 @@
           "response": []
         },
         {
-          "name": "PATCH Address/Update Address Field/userId",
+          "name": "PATCH Address/Update Address Field/requiredId",
           "request": {
             "method": "PATCH",
             "header": [
@@ -762,13 +770,117 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/user/address/update_address_field/{{userId}}",
+            "url": "{{baseUrl}}/api/v1/smps/user/address/update_address_field/{{requiredId}}",
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"field\": \"thana\",\n  \"value\": \"Dhanmondi\",\n  \"owner_type\": \"USER\",\n  \"address_type\": \"PRESENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Address/Get All Addresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/user/address/get_all_addresses",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Address/Get Address/addressId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/user/address/get_address/{{addressId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Address/Get Addresses/requiredId",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/smps/user/address/get_addresses/{{requiredId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner_type\": \"USER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Address/Update Address/requiredId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/smps/user/address/update_address/{{requiredId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner_type\": \"USER\",\n  \"address_type\": \"PRESENT\",\n  \"flat_no\": \"A-1\",\n  \"house_no\": \"12\",\n  \"house_name\": \"Green Villa\",\n  \"plot_no\": \"45\",\n  \"road_no\": \"5\",\n  \"neighbourhood\": \"Dhanmondi\",\n  \"region\": \"Dhaka\",\n  \"village\": null,\n  \"post_code\": \"1205\",\n  \"post_office\": \"Dhanmondi\",\n  \"thana\": \"Dhanmondi\",\n  \"district\": \"Dhaka\",\n  \"country\": \"Bangladesh\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1253,7 +1365,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/smps/academic_result/by_staff/{{staffId}}/TEACHER",
+            "url": "{{baseUrl}}/api/v1/smps/academic_result/by_staff/{{staffId}}/ACADEMIC",
             "auth": {
               "type": "noauth"
             }

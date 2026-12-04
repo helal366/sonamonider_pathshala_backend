@@ -48,6 +48,8 @@ export const sendVerificationResultEmail = async ({
   subject: string;
   templateData: Record<string, string | number>;
 }) => {
+
+  try {
   const templatePath = path.join(
     process.cwd(),
     `src/templates/${templateName}`,
@@ -57,7 +59,6 @@ export const sendVerificationResultEmail = async ({
     year: new Date().getFullYear(),
   });
 
-  try {
     await transporter.sendMail({
       from: `"${envVars.EMAIL_SENDER_NAME}" <${envVars.EMAIL_SENDER}>`,
       to,

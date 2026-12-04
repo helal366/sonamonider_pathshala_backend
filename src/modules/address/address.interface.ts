@@ -20,6 +20,7 @@ export enum AddressType {
 // UPDATE SINGLE ADDRESS FIELD TYPE
 // ============================================================
 export const ADDRESS_UPDATE_FIELDS = [
+  "flat_no",
   "house_no",
   "house_name",
   "plot_no",
@@ -40,6 +41,7 @@ export type AddressUpdateField = (typeof ADDRESS_UPDATE_FIELDS)[number];
 // DELETE SINGLE ADDRESS FIELD TYOE
 // ============================================================
 export type AddressDeleteField =
+  | "flat_no"
   | "house_no"
   | "house_name"
   | "plot_no"

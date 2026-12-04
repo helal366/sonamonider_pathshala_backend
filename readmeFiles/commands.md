@@ -15,6 +15,7 @@
 * pnpm vercel env add DATABASE_URL
 * pnpm vercel env add DATABASE_URL_DIRECT
 * pnpm vercel env add SUPER_ADMIN_EMAIL
+* pnpm exec prisma validate
 
 
 * 

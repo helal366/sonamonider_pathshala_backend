@@ -47,23 +47,27 @@ const updateAcademicStaffFieldZodSchema = z4.union([
   }),
   z4.object({
     field: z4.literal("alternative_contact_no"),
-    value: z4
-          .string({
-            error: (issue) =>
-              issue.input === undefined
-                ? "Mobile number is required."
-                : "Invalid mobile number format.",
-          })
-          .trim()
-          .length(
-            11,
-            "Mobile number must be 11 digit Bangladeshi number start with 01",
-          )
-          .regex(/^01\d{9}$/, "Invalid Bangladeshi mobile number."),
+    value: z4.array(
+      z4.string({
+              error: (issue) =>
+                issue.input === undefined
+                  ? "Mobile number is required."
+                  : "Invalid mobile number format.",
+            })
+            .trim()
+            .length(
+              11,
+              "Mobile number must be 11 digit Bangladeshi number start with 01",
+            )
+            .regex(/^01\d{9}$/, "Invalid Bangladeshi mobile number."),
+
+    )
   }),
   z4.object({
     field: z4.literal("extra_curricular_activities"),
-    value: z4.string("Invalid format.").trim()
+    value: z4.array(
+      z4.string("Invalid format.").trim()
+    )
   })
 ]);
 export type TUpdateAcademicStaffFieldZodSchema = z4.infer<typeof updateAcademicStaffFieldZodSchema>

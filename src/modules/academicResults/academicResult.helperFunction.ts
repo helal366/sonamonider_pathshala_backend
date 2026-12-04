@@ -28,19 +28,6 @@ const createPayload = (payload: TCreateAcademicResultZodSchema) => {
 };
 
 const findStaffTable = (role_name: string) => {
-  // const managementRoles = [
-  //   "MANAGEMENT",
-  //   "SUPER_ADMIN",
-  //   "ADMIN",
-  //   "TEACHER_ADMIN",
-  // ];
-  // if(managementRoles.includes(role_name)){
-  //   return "managementStaff"
-  // }else if(role_name === "ACADEMIC"){
-  //   return "academicStaff";
-  // }else if(role_name){
-  //   return "governingBody";
-  // }
   let prismaTableName:
     | "managementStaff"
     | "academicStaff"

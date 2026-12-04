@@ -82,11 +82,6 @@ export const updateAddressFieldZodSchema = z4.object({
 
   owner_type: z4.enum(AddressOwnerType, "Invalid address owner type."),
   address_type: z4.enum(AddressType, "Invalid address type."),
-
-  //   value: z4.union([
-  //     z4.string().trim(),
-  //     z4.number().int(),
-  //   ]),
 });
 
 export type TUpdateAddressFieldZodSchema = z4.infer<
@@ -97,10 +92,61 @@ export type TUpdateAddressFieldZodSchema = z4.infer<
 // ADDRESS OWNER ID PARAMS ZOD SCHEMA
 // ============================================================
 export const addressOwnerIdParamsZodSchema = z4.object({
-  user_id: z4.uuid("Invalid address owner ID."),
+  required_id: z4.uuid("Invalid address owner ID."),
 });
 export type TAddressOwnerIdParamsZodSchema = z4.infer<
   typeof addressOwnerIdParamsZodSchema
+>;
+
+// ============================================================
+// ADDRESS ID PARAMS ZOD SCHEMA
+// ============================================================
+export const addressIdParamsZodSchema = z4.object({
+  address_id: z4.uuid("Invalid address ID."),
+});
+export type TAddressIdParamsZodSchema = z4.infer<
+  typeof addressIdParamsZodSchema
+>;
+
+// ============================================================
+// GET ADDRESS OWNER ZOD SCHEMA
+// ============================================================
+export const getAddressOwnerZodSchema = z4.object({
+  owner_type: z4.enum(AddressOwnerType, "Invalid address owner type."),
+});
+export type TGetAddressOwnerZodSchema = z4.infer<
+  typeof getAddressOwnerZodSchema
+>;
+
+// ============================================================
+// UPDATE COMPLETE ADDRESS ZOD SCHEMA
+// ============================================================
+const optionalNullableAddressField = z4
+  .string()
+  .trim()
+  .nullable()
+  .optional();
+
+export const updateAddressZodSchema = z4.object({
+  owner_type: z4.enum(AddressOwnerType, "Invalid address owner type."),
+  address_type: z4.enum(AddressType, "Invalid address type."),
+  flat_no: optionalNullableAddressField,
+  house_no: optionalNullableAddressField,
+  house_name: optionalNullableAddressField,
+  plot_no: optionalNullableAddressField,
+  road_no: optionalNullableAddressField,
+  neighbourhood: optionalNullableAddressField,
+  region: optionalNullableAddressField,
+  village: optionalNullableAddressField,
+  post_code: optionalNullableAddressField,
+  post_office: optionalNullableAddressField,
+  thana: z4.string().trim().min(2, "Thana is required.").optional(),
+  district: z4.string().trim().min(2, "District is required.").optional(),
+  country: z4.string().trim().min(2, "Country is required.").optional(),
+});
+
+export type TUpdateAddressZodSchema = z4.infer<
+  typeof updateAddressZodSchema
 >;
 
 export const addressZodSchema = {
@@ -108,4 +154,7 @@ export const addressZodSchema = {
   deleteAddressZodSchema,
   updateAddressFieldZodSchema,
   addressOwnerIdParamsZodSchema,
+  addressIdParamsZodSchema,
+  getAddressOwnerZodSchema,
+  updateAddressZodSchema,
 };
