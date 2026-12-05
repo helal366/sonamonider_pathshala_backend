@@ -82,10 +82,10 @@ i have updated the zod and route file of coCurricularActivitiesMark module. the 
 
 
 ***********************************************************
-- COMMAND FOR EXAM SUBJECTS:
-check seed folder and all the seed files.
-i have created a folder names seedExamSubject.
-create function for the folder.
+### COMMAND FOR EXAM SUBJECTS:
+check seed folder and all the seed files and ExamSubject prisma model.
+i have created a folder name as seedExamSubject and a file name as runSeedExamSubject.ts .
+create seed function exam subjects and command in package.json as seedExamSubject. important: madrasha means Section: MADRASHA and Version: ARABIC. school means Section: SCHOOL, Version: ENGLISH
 
 - exam subjects for playgroup madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
 
@@ -95,6 +95,10 @@ create function for the folder.
 
 - exam subjects for nursery school are: ENGLISH, MATHEMATICS, BENGALI.
 
+- exam subjects for KINDERGARTEN madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
+
+- exam subjects for KINDERGARTEN school are: ENGLISH, MATHEMATICS, BENGALI.
+
 - exam subjects for grade one madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI, TEACHING_OF_ISLAM
 
 - exam subjects for grade one school are: ENGLISH, MATHEMATICS, BENGALI,
@@ -103,19 +107,28 @@ create function for the folder.
 
 - exam subjects for grade two school are: ENGLISH, MATHEMATICS, BENGALI,
 
-- exam subjects for grade three madrasha are: ARABIC, AQAEED & FIQH, ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES
+- exam subjects for grade three madrasha are: ARABIC, AQAEED_AND_FIQH, ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES
 
-- exam subjects for grade three school are: ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES ***************************************
+- exam subjects for grade three school are: ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ISLAM_AND_MORAL_EDUCATION
 
-***************** FOUR 
+- exam subjects for grade four madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED_AND_FIQH, ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES
 
-- exam subjects for grade five madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED & FIQH, ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES
+- exam subjects for grade four school are: ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ISLAM_AND_MORAL_EDUCATION
 
-- exam subjects for grade five school are: ENGLISH, ELEMENTARY MATHEMATICS, BENGALI, ELEMENTARY SCIENCE, BANGLADESH AND GLOBAL STUDIES, ISLAM & MORAL EDUCATION
+- exam subjects for grade five madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED_AND_FIQH, ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES
 
-*********************** SIX
+- exam subjects for grade five school are: ENGLISH, ELEMENTARY_MATHEMATICS, BENGALI, ELEMENTARY_SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ISLAM_AND_MORAL_EDUCATION
 
-- exam subjects for grade eight madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED & FIQH, ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH AND GLOBAL STUDIES, ICT, AGRICULTURE, HOME SCIENCE
+- exam subjects for grade six madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED_AND_FIQH, ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE,
 
-- exam subjects for grade eight school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH AND GLOBAL STUDIES, ICT, AGRICULTURE, HOME SCIENCE, ISLAM & MORAL EDUCATION
+- exam subjects for grade six school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE, ISLAM_AND_MORAL_EDUCATION
 
+- exam subjects for grade seven madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED_AND_FIQH, ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE,
+
+- exam subjects for grade seven school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE, ISLAM_AND_MORAL_EDUCATION
+
+- exam subjects for grade eight madrasha are: ARABIC_1ST, ARABIC_2ND, AQAEED_AND_FIQH, ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE
+
+- exam subjects for grade eight school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE, ISLAM_AND_MORAL_EDUCATION
+
+- for all class: GENERAL_KNOWLEDGE and SPOKEN_HOUR

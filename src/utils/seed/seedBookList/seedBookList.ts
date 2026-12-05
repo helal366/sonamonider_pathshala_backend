@@ -1,9 +1,4 @@
-import {
-  Department,
-  Prisma,
-  Section,
-  Version,
-} from "#db-client";
+import { Department, Prisma, Section, Version } from "#db-client";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../../helperFunctions/globalError/globalErrorHelperFunction";
 import { prisma } from "../../../lib/prisma";
@@ -26,7 +21,7 @@ const defineBookList = (
   books.map((book) => ({
     ...book,
     class_name,
-    version: Version.ENGLISH,
+    version: section === Section.MADRASHA ? Version.ARABIC : Version.ENGLISH,
     section,
     department,
   }));
@@ -746,7 +741,7 @@ const bookListGradeThreeSchool = defineBookList(
       book_name: "ইসলাম ও নৈতিক শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "RELIGION",
+      subject_group: "ISLAM_AND_MORAL_EDUCATION",
     },
     {
       book_name: "Spoken English Work Book-2",
@@ -835,7 +830,7 @@ const bookListGradeThreeMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকস",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );
@@ -878,7 +873,7 @@ const bookListGradeFourSchool = defineBookList(
       book_name: "ইসলাম ও নৈতিক শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "RELIGION",
+      subject_group: "ISLAM_AND_MORAL_EDUCATION",
     },
     {
       book_name: "Spoken English Work Book-2",
@@ -973,7 +968,7 @@ const bookListGradeFourMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকস",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );
@@ -1016,7 +1011,7 @@ const bookListGradeFiveSchool = defineBookList(
       book_name: "ইসলাম ও নৈতিক শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "RELIGION",
+      subject_group: "ISLAM_AND_MORAL_EDUCATION",
     },
     {
       book_name: "Spoken English Work Book-3",
@@ -1111,7 +1106,7 @@ const bookListGradeFiveMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকস",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );
@@ -1193,6 +1188,24 @@ const bookListGradeSixSchool = defineBookList(
     },
     {
       book_name: "ইসলাম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "হিন্দুধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "খ্রিস্টধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "বৌদ্ধধর্ম শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
       subject_group: "RELIGION",
@@ -1291,7 +1304,7 @@ const bookListGradeSixMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকহ",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );
@@ -1379,6 +1392,24 @@ const bookListGradeSevenSchool = defineBookList(
     },
     {
       book_name: "ইসলাম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "হিন্দুধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "খ্রিস্টধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "বৌদ্ধধর্ম শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
       subject_group: "RELIGION",
@@ -1483,7 +1514,7 @@ const bookListGradeSevenMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকহ",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );
@@ -1553,6 +1584,24 @@ const bookListGradeEightSchool = defineBookList(
     },
     {
       book_name: "ইসলাম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "হিন্দুধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "খ্রিস্টধর্ম শিক্ষা",
+      publisher: "বোর্ড বই",
+      isBookMain: true,
+      subject_group: "RELIGION",
+    },
+    {
+      book_name: "বৌদ্ধধর্ম শিক্ষা",
       publisher: "বোর্ড বই",
       isBookMain: true,
       subject_group: "RELIGION",
@@ -1663,7 +1712,7 @@ const bookListGradeEightMadrasha = defineBookList(
       book_name: "আকাইদ ও ফিকহ",
       publisher: "বোর্ড বই",
       isBookMain: true,
-      subject_group: "AQUAEED_AND_FIQH",
+      subject_group: "AQAEED_AND_FIQH",
     },
   ],
 );

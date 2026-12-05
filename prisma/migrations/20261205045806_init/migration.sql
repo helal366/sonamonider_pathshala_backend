@@ -44,9 +44,6 @@ CREATE TYPE "OnlinePaymentStatus" AS ENUM ('PENDING', 'SUCCESS', 'FAILED', 'CANC
 CREATE TYPE "BillingFrequency" AS ENUM ('MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ONE_TIME');
 
 -- CreateEnum
-CREATE TYPE "ExamSubjectName" AS ENUM ('AGRICULTURE', 'ARABIC', 'ARABIC_1ST', 'ARABIC_2ND', 'AQUAEED_AND_FIQH', 'BANGLADESH_AND_GLOBAL_STUDIES', 'BENGALI', 'BENGALI_1ST', 'BENGALI_2ND', 'CONVERSATION', 'ELEMENTARY_MATHEMATICS', 'ICT', 'MATHEMATICS', 'ELEMENTARY_SCIENCE', 'HOME_SCIENCE', 'SCIENCE', 'ENGLISH', 'ENGLISH_1ST', 'ENGLISH_2ND', 'TEACHING_OF_ISLAM', 'RELIGION', 'VOCATIONAL_EDUCATION', 'LEARNING_WITH_HAPPINESS');
-
--- CreateEnum
 CREATE TYPE "Shift" AS ENUM ('MORNING', 'DAY', 'BOYS', 'GIRLS');
 
 -- CreateEnum
@@ -171,7 +168,7 @@ CREATE TABLE "book_list" (
     "publisher" TEXT NOT NULL,
     "isBookActive" BOOLEAN NOT NULL DEFAULT true,
     "isBookMain" BOOLEAN NOT NULL,
-    "subject_group" "ExamSubjectName",
+    "subject_group" TEXT,
     "class_id" TEXT NOT NULL,
     "section" "Section" NOT NULL,
     "version" "Version" NOT NULL,
@@ -340,7 +337,7 @@ CREATE TABLE "exam_subjects" (
     "section" "Section" NOT NULL,
     "version" "Version" NOT NULL,
     "department" "Department" NOT NULL DEFAULT 'GENERAL',
-    "exam_subject_name" "ExamSubjectName" NOT NULL,
+    "exam_subject_name" TEXT NOT NULL,
     "is_active" BOOLEAN NOT NULL DEFAULT true,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
@@ -1385,10 +1382,10 @@ ALTER TABLE "users" ADD CONSTRAINT "users_father_details_id_fkey" FOREIGN KEY ("
 ALTER TABLE "users" ADD CONSTRAINT "users_mother_details_id_fkey" FOREIGN KEY ("mother_details_id") REFERENCES "mother_details"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "users" ADD CONSTRAINT "users_permanent_address_id_fkey" FOREIGN KEY ("permanent_address_id") REFERENCES "permanent_addresses"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "users" ADD CONSTRAINT "users_permanent_address_id_fkey" FOREIGN KEY ("permanent_address_id") REFERENCES "permanent_addresses"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "users" ADD CONSTRAINT "users_present_address_id_fkey" FOREIGN KEY ("present_address_id") REFERENCES "present_addresses"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "users" ADD CONSTRAINT "users_present_address_id_fkey" FOREIGN KEY ("present_address_id") REFERENCES "present_addresses"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "users" ADD CONSTRAINT "users_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;

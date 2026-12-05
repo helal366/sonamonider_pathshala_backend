@@ -282,7 +282,7 @@ const generalSubjects = [
   "BGS",
   "ICT",
   "ISLAM",
-  "AQUAEED_AND_FIQH",
+  "AQAEED_AND_FIQH",
   "AGRICULTURE",
   "HOME_SCIENCE",
 ];
@@ -339,7 +339,7 @@ const arabicSubjects = [
   "ARABIC",
   "ARABIC_1ST",
   "ARABIC_2ND",
-  "AQUAEED_AND_FIQH",
+  "AQAEED_AND_FIQH",
 ];
 const seedArabicSubjects = async () => {
   console.log("Seeding arabic periods...");

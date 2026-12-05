@@ -66,7 +66,7 @@ CLEANER
 
 - MORNING For PLAYGROUP, NURSERY, KG, GRADE_ONE, GRADE_TWO
 - DAY For PLAYGROUP, NURSERY, KG, GRADE_ONE, GRADE_TWO
-- MORINIG For GRADE_THREE and GRADE_FOUR  //only morning in grade three and four
+- MORINIG For GRADE_THREE and GRADE_FOUR //only morning in grade three and four
 - BOYS For GRADE_FIVE to GRADE_TEN
 - GIRLS For GRADE_FIVE to GRADE_TEN
 
@@ -129,7 +129,7 @@ CLEANER
 - ARABIC
 - ARABIC_1ST
 - ARABIC_2ND
-- AQUAEED_AND_FIQH
+- AQAEED_AND_FIQH
 
 ## ARABIC PERIODS SCHEDULING/TIMING:
 
@@ -277,11 +277,12 @@ NURANI_AMPARA: শুরু থেকে শেষ পর্যন্ত
 - Martial arts/Karate
 - Swimming
 
-### AddressOwnerType 
+### AddressOwnerType
+
 - USER
 - SPOUSE_INFORMATION
 
-### AddressType 
+### AddressType
+
 - PRESENT
 - PERMANENT
-
