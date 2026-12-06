@@ -1487,7 +1487,27 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/smps/class_history/",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/smps/class_history?student_id={{studentId}}&class_id={{classId}}&academic_year_id={{academicYearId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "smps", "class_history"],
+              "query": [
+                {
+                  "key": "student_id",
+                  "value": "{{studentId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "class_id",
+                  "value": "{{classId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "academic_year_id",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1507,63 +1527,6 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/smps/class_history/{{classHistoryId}}",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get Class Histories By Student Id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/smps/class_history/get_by_student_id/{{studentId}}",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get Class Histories By Class Id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/smps/class_history/get_by_class_id/{{classId}}",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get Class Histories By Academic Year Id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/smps/class_history/get_by_academic_year_id/{{academicYearId}}",
             "auth": {
               "type": "bearer",
               "bearer": [

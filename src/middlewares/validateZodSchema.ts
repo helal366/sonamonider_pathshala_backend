@@ -60,7 +60,12 @@ export const validateZodQuery = <T>(zodSchema: z4.ZodType<T>) => {
       );
     }
 
-    req.query = result.data as any;
+    Object.defineProperty(req, "query", {
+      value: result.data,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
     next();
   });
 };
@@ -85,7 +90,12 @@ const validateZodSchemaAll = <T extends RequestParts>(
     }
 
     req.body = payload.data.body;
-    req.query = payload.data.query;
+    Object.defineProperty(req, "query", {
+      value: payload.data.query,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
     req.params = payload.data.params;
     next();
   });

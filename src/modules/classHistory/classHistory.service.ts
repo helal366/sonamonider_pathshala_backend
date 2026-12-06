@@ -2,8 +2,17 @@ import { Prisma } from "#db-client";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
 import { prisma } from "../../lib/prisma.js";
+import { TClassHistoryFilterQueryZodSchema } from "./classHistory.zodValidation.js";
 
-const classHistoryInclude = {
+const classHistorySelect = {
+  id: true,
+  start_date: true,
+  end_date: true,
+  roll_number: true,
+  shift: true,
+  section: true,
+  version: true,
+  department: true,
   student: {
     select: {
       id: true,
@@ -22,24 +31,75 @@ const classHistoryInclude = {
   class_history_quranic_periods: {
     include: {
       quranic_period: {
-        select: { id: true, quranic_period_name: true, start_time: true, end_time: true },
+        select: {
+          id: true,
+          quranic_period_name: true,
+          start_time: true,
+          end_time: true,
+        },
       },
     },
   },
-} satisfies Prisma.ClassHistoryInclude;
+} satisfies Prisma.ClassHistorySelect;
 
-const orderBy = [{ academic_year: { academic_year_name: "desc" } }, { start_date: "desc" }, { id: "asc" }] satisfies Prisma.ClassHistoryOrderByWithRelationInput[];
+const orderBy = [
+  { academic_year: { academic_year_name: "desc" } },
+  { start_date: "desc" },
+  { id: "asc" },
+] satisfies Prisma.ClassHistoryOrderByWithRelationInput[];
 
-const getAllClassHistories = async () =>
-  prisma.classHistory.findMany({
-    include: classHistoryInclude,
+const getAllClassHistories = async (
+  filters: TClassHistoryFilterQueryZodSchema,
+) => {
+  const { student_id, class_id, academic_year_id } = filters;
+  const [student, foundClass, academicYear] = await Promise.all([
+    student_id
+      ? prisma.student.findUnique({
+          where: { id: student_id },
+          select: { id: true },
+        })
+      : null,
+    class_id
+      ? prisma.class.findUnique({
+          where: { id: class_id },
+          select: { id: true },
+        })
+      : null,
+    academic_year_id
+      ? prisma.academicYear.findUnique({
+          where: { id: academic_year_id },
+          select: { id: true },
+        })
+      : null,
+  ]);
+
+  if (student_id && !student) {
+    throw new AppError("Student not found.", StatusCodes.NOT_FOUND);
+  }
+  if (class_id && !foundClass) {
+    throw new AppError("Class not found.", StatusCodes.NOT_FOUND);
+  }
+  if (academic_year_id && !academicYear) {
+    throw new AppError("Academic year not found.", StatusCodes.NOT_FOUND);
+  }
+
+  const where: Prisma.ClassHistoryWhereInput = {
+    ...(student_id && { student_id }),
+    ...(class_id && { class_id }),
+    ...(academic_year_id && { academic_year_id }),
+  };
+
+  return prisma.classHistory.findMany({
+    where,
+    select: classHistorySelect,
     orderBy,
   });
+};
 
 const getClassHistoryById = async (id: string) => {
   const history = await prisma.classHistory.findUnique({
     where: { id },
-    include: classHistoryInclude,
+    select: classHistorySelect,
   });
 
   if (!history) {
@@ -49,58 +109,8 @@ const getClassHistoryById = async (id: string) => {
   return history;
 };
 
-const getClassHistoriesByStudentId = async (studentId: string) => {
-  const student = await prisma.student.findUnique({
-    where: { id: studentId },
-    select: { id: true },
-  });
-  if (!student) {
-    throw new AppError("Student not found.", StatusCodes.NOT_FOUND);
-  }
-
-  return prisma.classHistory.findMany({
-    where: { student_id: studentId },
-    include: classHistoryInclude,
-    orderBy,
-  });
-};
-
-const getClassHistoriesByClassId = async (classId: string) => {
-  const foundClass = await prisma.class.findUnique({
-    where: { id: classId },
-    select: { id: true },
-  });
-  if (!foundClass) {
-    throw new AppError("Class not found.", StatusCodes.NOT_FOUND);
-  }
-
-  return prisma.classHistory.findMany({
-    where: { class_id: classId },
-    include: classHistoryInclude,
-    orderBy,
-  });
-};
-
-const getClassHistoriesByAcademicYearId = async (academicYearId: string) => {
-  const academicYear = await prisma.academicYear.findUnique({
-    where: { id: academicYearId },
-    select: { id: true },
-  });
-  if (!academicYear) {
-    throw new AppError("Academic year not found.", StatusCodes.NOT_FOUND);
-  }
-
-  return prisma.classHistory.findMany({
-    where: { academic_year_id: academicYearId },
-    include: classHistoryInclude,
-    orderBy,
-  });
-};
 
 export const classHistoryServices = {
   getAllClassHistories,
   getClassHistoryById,
-  getClassHistoriesByStudentId,
-  getClassHistoriesByClassId,
-  getClassHistoriesByAcademicYearId,
 };
