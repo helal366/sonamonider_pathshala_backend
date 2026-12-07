@@ -1,10 +1,31 @@
 import { Router } from "express";
-import { userAuth } from "../../middlewares/userAuth";
-import { studentController } from "./student.controller";
-import { validateZodParams, validateZodSchema } from "../../middlewares/validateZodSchema";
-import { studentZodSchema } from "./student.zodValidation";
+import { userAuth } from "../../middlewares/userAuth.js";
+import { studentController } from "./student.controller.js";
+import {
+  validateZodParams,
+  validateZodQuery,
+  validateZodSchema,
+} from "../../middlewares/validateZodSchema.js";
+import { studentZodSchema } from "./student.zodValidation.js";
 import { Role } from "#db-client";
 const router = Router();
+
+// ========================================================
+// GET STUDENTS ROUTES
+// ========================================================
+router.get(
+  "/",
+  userAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.TEACHER_ADMIN),
+  validateZodQuery(studentZodSchema.getStudentsQueryZodSchema),
+  studentController.getStudents,
+);
+
+router.get(
+  "/:student_id",
+  userAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.TEACHER_ADMIN),
+  validateZodParams(studentZodSchema.studentIdParamsZodSchema),
+  studentController.getStudentById,
+);
 
 // ========================================================
 // STUDENT READMISSION ROUTE

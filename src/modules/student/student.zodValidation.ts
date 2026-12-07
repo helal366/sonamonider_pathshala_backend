@@ -2,6 +2,23 @@ import { Department, Section, Shift, Version } from "#db-client";
 import z4 from "zod/v4";
 
 // ========================================================
+// STUDENT READ QUERIES
+// ========================================================
+const getStudentsQueryZodSchema = z4.object({
+  class_id: z4.uuid("Invalid class ID format.").optional(),
+});
+export type TGetStudentsQueryZodSchema = z4.infer<
+  typeof getStudentsQueryZodSchema
+>;
+
+const studentIdParamsZodSchema = z4.object({
+  student_id: z4.uuid("Invalid student ID format."),
+});
+export type TStudentIdParamsZodSchema = z4.infer<
+  typeof studentIdParamsZodSchema
+>;
+
+// ========================================================
 // STUDENT READMISSION VALIDATION SCHEMA
 // ========================================================
 const studentReadmissionParamsZodSchema = z4.object({
@@ -215,6 +232,8 @@ export type TDisconnectResponsibleTeacherZodSchema = z4.infer<
 >;
 
 export const studentZodSchema = {
+  getStudentsQueryZodSchema,
+  studentIdParamsZodSchema,
   studentReadmissionParamsZodSchema,
   studentReadmissionZodSchema,
   studentDeactivateZodSchema,

@@ -29,7 +29,9 @@ const classHistorySelect = {
   academic_year: { select: { id: true, academic_year_name: true } },
   quranic_subject: { select: { id: true, quranic_subject_name: true } },
   class_history_quranic_periods: {
-    include: {
+    select: {
+      id: true,
+      class_history_id: true,
       quranic_period: {
         select: {
           id: true,

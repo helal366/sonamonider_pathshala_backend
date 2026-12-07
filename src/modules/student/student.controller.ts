@@ -1,10 +1,58 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync";
-import { helperFunctions } from "../../helperFunctions/helpers/helperFunctions";
-import { studentServices } from "./student.service";
-import { sendResponse } from "../../utils/sendResponse";
+import { catchAsync } from "../../utils/catchAsync.js";
+import { helperFunctions } from "../../helperFunctions/helpers/helperFunctions.js";
+import { studentServices } from "./student.service.js";
+import { studentGetServices } from "./student.getService.js";
+import { sendResponse } from "../../utils/sendResponse.js";
 import { StatusCodes } from "http-status-codes";
-import { TOldStudentAdmissionParamsZodSchema, TOldStudentAdmissionZodSchema, TStudentDeactivateZodSchema, TStudentReadmissionParamsZodSchema, TStudentReadmissionZodSchema } from "./student.zodValidation";
+import {
+  TGetStudentsQueryZodSchema,
+  TOldStudentAdmissionParamsZodSchema,
+  TOldStudentAdmissionZodSchema,
+  TStudentDeactivateZodSchema,
+  TStudentIdParamsZodSchema,
+  TStudentReadmissionParamsZodSchema,
+  TStudentReadmissionZodSchema,
+} from "./student.zodValidation.js";
+
+// ========================================================
+// GET STUDENTS CONTROLLERS
+// ========================================================
+const getStudents = catchAsync(
+  async (
+    req: Request<
+      Record<string, never>,
+      unknown,
+      unknown,
+      TGetStudentsQueryZodSchema
+    >,
+    res: Response,
+  ) => {
+    helperFunctions.requiredUser(req);
+    const result = await studentGetServices.getStudents(req.query);
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "Students retrieved successfully.",
+      data: result,
+    });
+  },
+);
+
+const getStudentById = catchAsync(
+  async (req: Request<TStudentIdParamsZodSchema>, res: Response) => {
+    helperFunctions.requiredUser(req);
+    const result = await studentGetServices.getStudentById(
+      req.params.student_id,
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "Student retrieved successfully.",
+      data: result,
+    });
+  },
+);
 
 // ========================================================
 // STUDENT READMISSION CONTROLLER
@@ -129,6 +177,8 @@ const disconnectResponsibleTeacher = catchAsync(
 );
 
 export const studentController = {
+  getStudents,
+  getStudentById,
   studentReadmission,
   deactivateNotReadmittedStudents,
   oldStudentAdmission,

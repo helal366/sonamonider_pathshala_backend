@@ -135,7 +135,6 @@ const createFatherDetails = async (
 // ======================================================
 // CONNECT FATHER DETAILS SERVICE LAYER
 // ======================================================
-
 const connectFatherDetails = async (
   payload: TConnectFatherDetailsZodSchema,
   loggedInUser: NonNullable<Express.Request["user"]>,
