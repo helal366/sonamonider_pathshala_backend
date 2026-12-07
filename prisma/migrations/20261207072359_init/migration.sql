@@ -348,26 +348,6 @@ CREATE TABLE "exam_subjects" (
 );
 
 -- CreateTable
-CREATE TABLE "father_details" (
-    "id" TEXT NOT NULL,
-    "father_name" TEXT NOT NULL,
-    "nid_no" TEXT,
-    "occupation" TEXT,
-    "job_title" TEXT,
-    "educational_qualification" "EducationDegree",
-    "monthly_income" TEXT,
-    "mobile_no_1" TEXT,
-    "mobile_no_2" TEXT,
-    "mobile_no_3" TEXT,
-    "created_by_id" TEXT,
-    "updated_by_id" TEXT,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3),
-
-    CONSTRAINT "father_details_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "general_periods" (
     "id" TEXT NOT NULL,
     "general_period_name" TEXT NOT NULL,
@@ -425,23 +405,32 @@ CREATE TABLE "management_staffs" (
 );
 
 -- CreateTable
-CREATE TABLE "mother_details" (
+CREATE TABLE "parents_details" (
     "id" TEXT NOT NULL,
+    "father_name" TEXT NOT NULL,
+    "father_nid_no" TEXT,
+    "father_occupation" TEXT,
+    "father_job_title" TEXT,
+    "father_educational_qualification" "EducationDegree",
+    "father_monthly_income" TEXT,
+    "father_mobile_no_1" TEXT,
+    "father_mobile_no_2" TEXT,
+    "father_mobile_no_3" TEXT,
     "mother_name" TEXT NOT NULL,
-    "nid_no" TEXT,
-    "occupation" TEXT,
-    "job_title" TEXT,
-    "educational_qualification" "EducationDegree",
-    "monthly_income" TEXT,
-    "mobile_no_1" TEXT,
-    "mobile_no_2" TEXT,
-    "mobile_no_3" TEXT,
+    "mother_nid_no" TEXT,
+    "mother_occupation" TEXT,
+    "mother_job_title" TEXT,
+    "mother_educational_qualification" "EducationDegree",
+    "mother_monthly_income" TEXT,
+    "mother_mobile_no_1" TEXT,
+    "mother_mobile_no_2" TEXT,
+    "mother_mobile_no_3" TEXT,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3),
 
-    CONSTRAINT "mother_details_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "parents_details_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -736,8 +725,7 @@ CREATE TABLE "users" (
     "current_role" "Role",
     "joining_date" TIMESTAMP(3) NOT NULL,
     "current_position_id" TEXT,
-    "father_details_id" TEXT,
-    "mother_details_id" TEXT,
+    "parents_details_id" TEXT,
     "permanent_address_id" TEXT,
     "present_address_id" TEXT,
     "created_roles" "Role"[],
@@ -1160,12 +1148,6 @@ ALTER TABLE "exam_subjects" ADD CONSTRAINT "exam_subjects_created_by_id_fkey" FO
 ALTER TABLE "exam_subjects" ADD CONSTRAINT "exam_subjects_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "father_details" ADD CONSTRAINT "father_details_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "father_details" ADD CONSTRAINT "father_details_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "general_periods" ADD CONSTRAINT "general_periods_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1202,10 +1184,10 @@ ALTER TABLE "management_staffs" ADD CONSTRAINT "management_staffs_created_by_id_
 ALTER TABLE "management_staffs" ADD CONSTRAINT "management_staffs_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "mother_details" ADD CONSTRAINT "mother_details_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "parents_details" ADD CONSTRAINT "parents_details_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "mother_details" ADD CONSTRAINT "mother_details_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "parents_details" ADD CONSTRAINT "parents_details_updated_by_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "permanent_addresses" ADD CONSTRAINT "permanent_addresses_spouse_id_fkey" FOREIGN KEY ("spouse_id") REFERENCES "spouse_infromation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1376,10 +1358,7 @@ ALTER TABLE "class_standard_student_fee_rates" ADD CONSTRAINT "class_standard_st
 ALTER TABLE "users" ADD CONSTRAINT "users_current_position_id_fkey" FOREIGN KEY ("current_position_id") REFERENCES "user_positions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "users" ADD CONSTRAINT "users_father_details_id_fkey" FOREIGN KEY ("father_details_id") REFERENCES "father_details"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "users" ADD CONSTRAINT "users_mother_details_id_fkey" FOREIGN KEY ("mother_details_id") REFERENCES "mother_details"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "users" ADD CONSTRAINT "users_parents_details_id_fkey" FOREIGN KEY ("parents_details_id") REFERENCES "parents_details"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "users" ADD CONSTRAINT "users_permanent_address_id_fkey" FOREIGN KEY ("permanent_address_id") REFERENCES "permanent_addresses"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -132,3 +132,4 @@ create seed function exam subjects and command in package.json as seedExamSubjec
 - exam subjects for grade eight school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE, ISLAM_AND_MORAL_EDUCATION
 
 - for all class: GENERAL_KNOWLEDGE and SPOKEN_HOUR
+

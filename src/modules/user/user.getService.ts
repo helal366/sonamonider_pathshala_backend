@@ -2,44 +2,12 @@ import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction";
 import { prisma } from "../../lib/prisma";
 import { Prisma } from "#db-client";
+import { userSelect } from "../../helperFunctions/selectData/data";
 
 // ============================================================
 // GET ALL USERS SERVICE LAYER
 // ============================================================
-const userSelect = {
-      id: true,
-      full_name: true,
-      gender: true,
-      blood_group: true,
-      date_of_birth: true,
-      height_in_cm: true,
-      weight_in_kg: true,
-      religion: true,
-      nationality: true,
-      birth_certificate_number: true,
-      nid_number: true,
-      photo_url: true,
-      mobile_number: true,
-      is_mobile_verified: true,
-      email: true,
-      is_email_verified: true,
-      user_name: true,
-      active_status: true,
-      is_deleted: true,
-      current_role: true,
-      joining_date: true,
-      current_position: {
-        select: {
-          id: true,
-          position_name: true
-        }
-      },
-      father_details: true,
-      mother_details: true,
-      spouse_information: true,
-      present_address: true,
-      permanent_address: true
-    } satisfies Prisma.UserSelect
+
 const getAllUsers = async () => {
   const allUsers = await prisma.user.findMany({
     select: userSelect,

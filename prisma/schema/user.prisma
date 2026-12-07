@@ -38,11 +38,8 @@ model User {
   student_profile          Student?         @relation("student_profile")
   governing_body_profile   GoverningBody?   @relation("governing_body_profile")
 
-  father_details_id String?
-  father_details    FatherDetails? @relation("user_father_details", fields: [father_details_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-
-  mother_details_id String?
-  mother_details    MotherDetails? @relation("user_mother_details", fields: [mother_details_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  parents_details_id String?
+  parents_details    ParentsDetails? @relation("user_parents_details", fields: [parents_details_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   spouse_information SpouseInformation?
 
@@ -132,11 +129,9 @@ model User {
   created_academic_result AcademicResult[] @relation("academic_result_created_by")
   updated_academic_result AcademicResult[] @relation("academic_result_updated_by")
 
-  created_father_details FatherDetails[] @relation("father_details_created_by")
-  updated_father_details FatherDetails[] @relation("father_details_updated_by")
+  created_parents_details ParentsDetails[] @relation("parents_details_created_by")
+  updated_parents_details ParentsDetails[] @relation("parents_details_updated_by")
 
-  created_mother_details MotherDetails[] @relation("mother_details_created_by")
-  updated_mother_details MotherDetails[] @relation("mother_details_updated_by")
 
   created_spouse_information SpouseInformation[] @relation("spouse_information_created_by")
   updated_spouse_information SpouseInformation[] @relation("spouse_information_updated_by")

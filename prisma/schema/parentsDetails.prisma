@@ -1,0 +1,34 @@
+model ParentsDetails {
+  id                        String           @id @default(uuid())
+  father_name               String
+  father_nid_no                    String?
+  father_occupation                String?
+  father_job_title                 String?
+  father_educational_qualification EducationDegree?
+  father_monthly_income            String?
+  father_mobile_no_1               String?
+  father_mobile_no_2               String?
+  father_mobile_no_3               String?
+
+  mother_name               String
+  mother_nid_no                    String?
+  mother_occupation                String?
+  mother_job_title                 String?
+  mother_educational_qualification EducationDegree?
+  mother_monthly_income            String?
+  mother_mobile_no_1               String?
+  mother_mobile_no_2               String?
+  mother_mobile_no_3               String?
+
+  user User[] @relation("user_parents_details")
+
+  created_by_id String?
+  created_by    User?   @relation("parents_details_created_by", fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  updated_by_id String?
+  updated_by    User?   @relation("parents_details_updated_by", fields: [updated_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  created_at DateTime  @default(now())
+  updated_at DateTime? @updatedAt
+
+  @@map("parents_details")
+}

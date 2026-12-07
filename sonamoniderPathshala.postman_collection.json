@@ -60,12 +60,8 @@
       "value": "00000000-0000-4000-8000-000000000005"
     },
     {
-      "key": "fatherDetailsId",
+      "key": "parentsDetailsId",
       "value": "00000000-0000-4000-8000-000000000006"
-    },
-    {
-      "key": "motherDetailsId",
-      "value": "00000000-0000-4000-8000-000000000007"
     },
     {
       "key": "shiftId",
@@ -991,10 +987,10 @@
       ]
     },
     {
-      "name": "Father Details",
+      "name": "Parents Details",
       "item": [
         {
-          "name": "Create Father Details",
+          "name": "Create Parents Details",
           "request": {
             "method": "POST",
             "header": [
@@ -1003,13 +999,13 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/father_details/create_father_details",
+            "url": "{{baseUrl}}/api/v1/smps/parents_details/create_parents_details",
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"father_name\": \"Test Father\"\n}",
+              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"father_name\": \"Test Father\",\n  \"mother_name\": \"Test Mother\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1020,7 +1016,7 @@
           "response": []
         },
         {
-          "name": "Connect Father Details",
+          "name": "Connect Parents Details",
           "request": {
             "method": "POST",
             "header": [
@@ -1029,13 +1025,13 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/father_details/connect_father_details",
+            "url": "{{baseUrl}}/api/v1/smps/parents_details/connect_parents_details",
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"father_details_id\": \"00000000-0000-4000-8000-000000000006\"\n}",
+              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"parents_details_id\": \"{{parentsDetailsId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1046,7 +1042,7 @@
           "response": []
         },
         {
-          "name": "PATCH Disconnect Father Details/Id",
+          "name": "Disconnect Parents Details by User ID",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1055,7 +1051,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/father_details/disconnect_father_details/{{userId}}",
+            "url": "{{baseUrl}}/api/v1/smps/parents_details/disconnect_parents_details/{{userId}}",
             "auth": {
               "type": "noauth"
             }
@@ -1063,7 +1059,7 @@
           "response": []
         },
         {
-          "name": "Update Father Details Field/:Id",
+          "name": "Update Parents Details Field by User ID",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1072,7 +1068,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/father_details/update_father_details_field/{{userId}}",
+            "url": "{{baseUrl}}/api/v1/smps/parents_details/update_parents_details_field/{{userId}}",
             "auth": {
               "type": "noauth"
             },
@@ -1084,106 +1080,6 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Mother Details",
-      "item": [
-        {
-          "name": "Create Mother Details",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/smps/mother_details/create_mother_details",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"mother_name\": \"Test Mother\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Connect Mother Details",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/smps/mother_details/connect_mother_details",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"user_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"mother_details_id\": \"00000000-0000-4000-8000-000000000007\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update Mother Details Field/:Id",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/smps/mother_details/update_mother_details_field/{{userId}}",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"field\": \"mother_name\",\n  \"value\": \"Updated Mother\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "PATCH Disconnect Mother Details/Id",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/smps/mother_details/disconnect_mother_details/{{userId}}",
-            "auth": {
-              "type": "noauth"
             }
           },
           "response": []

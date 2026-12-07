@@ -4,7 +4,7 @@ import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFun
 import { prisma } from "../../lib/prisma.js";
 import { TGetStudentsQueryZodSchema } from "./student.zodValidation.js";
 
-const parentDetails = {
+const parentsDetails = {
         id: true,
         nid_no: true,
         occupation: true,
@@ -75,11 +75,8 @@ const studentSelect = {
       active_status: true,
       is_deleted: true,
       joining_date: true,
-      father_details: {
-        select: {...parentDetails, father_name: true, }
-      },
-      mother_details: {
-        select: {...parentDetails,  mother_name: true,}
+      parents_details: {
+        select: {...parentsDetails, father_name: true, }
       },
       present_address: {
         select: addressDetails

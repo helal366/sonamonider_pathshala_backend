@@ -4,20 +4,20 @@ import { catchAsync } from "../../utils/catchAsync.js";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
 
 import {
-  TConnectFatherDetailsZodSchema,
-  TCreateFatherDetailsZodSchema,
-  TFatherDetailsUserIdParamsZodSchema,
-  TUpdateFatherDetailsFieldPayload,
-} from "./fatherDetails.zodValidation.js";
+  TConnectParentsDetailsZodSchema,
+  TCreateParentsDetailsZodSchema,
+  TParentsDetailsUserIdParamsZodSchema,
+  TUpdateParentsDetailsFieldPayload,
+} from "./parentsDetails.zodValidation.js";
 
-import { fatherDetailsServices } from "./fatherDetails.service.js";
+import { parentsDetailsServices } from "./parentsDetails.service.js";
 import { sendResponse } from "../../utils/sendResponse.js";
 
 // ======================================================
-// CREATE FATHER DETAILS CONTROLLER
+// CREATE PARENTS DETAILS CONTROLLER
 // ======================================================
 
-const createFatherDetails = catchAsync(
+const createParentsDetails = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const loggedInUser = req.user;
 
@@ -25,9 +25,9 @@ const createFatherDetails = catchAsync(
       throw new AppError("Please login.", StatusCodes.UNAUTHORIZED);
     }
 
-    const payload: TCreateFatherDetailsZodSchema = req.body;
+    const payload: TCreateParentsDetailsZodSchema = req.body;
 
-    const result = await fatherDetailsServices.createFatherDetails(
+    const result = await parentsDetailsServices.createParentsDetails(
       payload,
       loggedInUser,
     );
@@ -35,17 +35,17 @@ const createFatherDetails = catchAsync(
     sendResponse(res, {
       success: true,
       statusCode: StatusCodes.CREATED,
-      message: "Father details created successfully.",
+      message: "Parents details created successfully.",
       data: result,
     });
   },
 );
 
 // ======================================================
-// CONNECT FATHER DETAILS CONTROLLER
+// CONNECT PARENTS DETAILS CONTROLLER
 // ======================================================
 
-const connectFatherDetails = catchAsync(
+const connectParentsDetails = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const loggedInUser = req.user;
 
@@ -53,9 +53,9 @@ const connectFatherDetails = catchAsync(
       throw new AppError("Please login.", StatusCodes.UNAUTHORIZED);
     }
 
-    const payload: TConnectFatherDetailsZodSchema = req.body;
+    const payload: TConnectParentsDetailsZodSchema = req.body;
 
-    const result = await fatherDetailsServices.connectFatherDetails(
+    const result = await parentsDetailsServices.connectParentsDetails(
       payload,
       loggedInUser,
     );
@@ -63,25 +63,25 @@ const connectFatherDetails = catchAsync(
     sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
-      message: "Father details connected successfully.",
+      message: "Parents details connected successfully.",
       data: result,
     });
   },
 );
 
 // ======================================================
-// UPDATE FATHER DETAILS SINGLE FIELD CONTROLLER
+// UPDATE PARENTS DETAILS SINGLE FIELD CONTROLLER
 // ======================================================
-const updateFatherDetailsField = catchAsync(
-  async (req: Request<TFatherDetailsUserIdParamsZodSchema>, res: Response) => {
+const updateParentsDetailsField = catchAsync(
+  async (req: Request<TParentsDetailsUserIdParamsZodSchema>, res: Response) => {
     const loggedInUser = req.user;
     if (!loggedInUser) {
       throw new AppError("Please login.", StatusCodes.UNAUTHORIZED);
     }
 
-    const payload: TUpdateFatherDetailsFieldPayload = req.body;
+    const payload: TUpdateParentsDetailsFieldPayload = req.body;
     const { id } = req.params;
-    const result = await fatherDetailsServices.updateFatherDetailsField(
+    const result = await parentsDetailsServices.updateParentsDetailsField(
       payload,
       loggedInUser,
       id,
@@ -97,10 +97,10 @@ const updateFatherDetailsField = catchAsync(
 );
 
 // ======================================================
-// DISCONNECT FATHER DETAILS CONTROLLER
+// DISCONNECT PARENTS DETAILS CONTROLLER
 // ======================================================
-const disconnectFatherDetails = catchAsync(
-  async (req: Request<TFatherDetailsUserIdParamsZodSchema>, res: Response) => {
+const disconnectParentsDetails = catchAsync(
+  async (req: Request<TParentsDetailsUserIdParamsZodSchema>, res: Response) => {
     const loggedInUser = req.user;
 
     if (!loggedInUser) {
@@ -109,7 +109,7 @@ const disconnectFatherDetails = catchAsync(
 
     const { id } = req.params;
 
-    const result = await fatherDetailsServices.disconnectFatherDetails(
+    const result = await parentsDetailsServices.disconnectParentsDetails(
       id,
       loggedInUser,
     );
@@ -127,9 +127,9 @@ const disconnectFatherDetails = catchAsync(
 // EXPORT
 // ======================================================
 
-export const fatherDetailsController = {
-  createFatherDetails,
-  connectFatherDetails,
-  updateFatherDetailsField,
-  disconnectFatherDetails,
+export const parentsDetailsController = {
+  createParentsDetails,
+  connectParentsDetails,
+  updateParentsDetailsField,
+  disconnectParentsDetails,
 };
