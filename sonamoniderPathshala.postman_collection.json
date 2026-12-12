@@ -2341,32 +2341,6 @@
           "response": []
         },
         {
-          "name": "Update Single General Subject Field/:generalSubjectId",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/smps/general_subject/update_single_general_subject_field/{{generalSubjectId}}",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"field\": \"general_subject_name\",\n  \"value\": \"Updated Mathematics\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Delete General Subject/:generalSubjectId",
           "request": {
             "method": "DELETE",
@@ -2849,7 +2823,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student_id\": \"00000000-0000-4000-8000-000000000009\",\n  \"academic_year_id\": \"00000000-0000-4000-8000-000000000003\",\n  \"fee_type\": \"MONTHLY_TUITION_FEE\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_name\": \"OCTOBER\",\n  \"amount_paid\": 1000,\n  \"online_payment_status\": \"SUCCESS\"\n}",
+              "raw": "{\n  \"student_id\": \"00000000-0000-4000-8000-000000000009\",\n  \"academic_year_id\": \"00000000-0000-4000-8000-000000000003\",\n  \"fee_type\": \"MONTHLY_TUITION_FEE\",\n  \"billing_frequency\": \"MONTHLY\",\n  \"billing_period_name\": \"OCTOBER\",\n  \"amount_paid\": 1000,\n  \"payment_status\": \"SUCCESS\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3349,7 +3323,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"class_id\": \"{{classId}}\",\n  \"section\": \"SCHOOL\",\n  \"version\": \"ENGLISH\",\n  \"department\": \"GENERAL\",\n  \"exam_subject_name\": \"MATHEMATICS\"\n}",
+              "raw": "{\n  \"class_id\": \"{{classId}}\",\n  \"section\": \"SCHOOL\",\n  \"version\": \"ENGLISH\",\n  \"department\": \"GENERAL\",\n  \"exam_subject_name\": \"MATHEMATICS\"\n \"exam_subject_type\": \"MAIN\"\n }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3944,7 +3918,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/smps/monthly_exam_mark/",
+            "url": "{{baseUrl}}/api/v1/smps/monthly_exam_mark/create_monthly_exam_mark",
             "auth": {
               "type": "noauth"
             },

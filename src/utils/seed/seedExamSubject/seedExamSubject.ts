@@ -1,23 +1,68 @@
-import { Section, Version } from "#db-client";
+import {
+  Department,
+  ExamSubjectType,
+  Section,
+  Version,
+} from "#db-client";
 import { prisma } from "../../../lib/prisma.js";
 
-const commonExamSubjects = ["GENERAL_KNOWLEDGE", "SPOKEN_HOUR"];
+const coCurricularSubjects = {
+  playgroup: [
+    "SPOKEN_HOUR",
+    "DRAWING",
+    "AKHLAKE_HASANAH",
+    "CULTURUL_ACTIVITIES",
+    "SPORTS_AND_SCOUT",
+  ],
+  earlyChildhood: [
+    "GENERAL_KNOWLEDGE",
+    "SPOKEN_HOUR",
+    "DRAWING",
+    "AKHLAKE_HASANAH",
+    "CULTURUL_ACTIVITIES",
+    "SPORTS_AND_SCOUT",
+  ],
+  gradesOneToFour: [
+    "GENERAL_KNOWLEDGE",
+    "SPOKEN_HOUR",
+    "AKHLAKE_HASANAH",
+    "CULTURUL_ACTIVITIES",
+    "SPORTS_AND_SCOUT",
+  ],
+  gradesFiveToEight: [
+    "SPOKEN_HOUR",
+    "AKHLAKE_HASANAH",
+    "CULTURUL_ACTIVITIES",
+    "SPORTS_AND_SCOUT",
+  ],
+} as const;
+
+const moralAndMannersSubjects = [
+  "CLEANLINESS",
+  "CLASS_PERFORMANCE",
+  "SPEAKING_THE_TRUTH",
+  "SPEAKING_THE_CORRECT",
+  "SALAT_AND_RELIGIOUS_WORK",
+];
 
 const examSubjectsByClass = [
   {
     className: "PLAYGROUP",
     madrasha: ["ARABIC", "ENGLISH", "MATHEMATICS", "BENGALI"],
     school: ["ENGLISH", "MATHEMATICS", "BENGALI"],
+    coCurricular: coCurricularSubjects.playgroup,
   },
   {
     className: "NURSERY",
     madrasha: ["ARABIC", "ENGLISH", "MATHEMATICS", "BENGALI"],
     school: ["ENGLISH", "MATHEMATICS", "BENGALI"],
+    coCurricular: coCurricularSubjects.earlyChildhood,
   },
   {
     className: "KINDERGARTEN",
     madrasha: ["ARABIC", "ENGLISH", "MATHEMATICS", "BENGALI"],
     school: ["ENGLISH", "MATHEMATICS", "BENGALI"],
+    coCurricular: coCurricularSubjects.earlyChildhood,
   },
   {
     className: "GRADE_ONE",
@@ -29,6 +74,7 @@ const examSubjectsByClass = [
       "TEACHING_OF_ISLAM",
     ],
     school: ["ENGLISH", "MATHEMATICS", "BENGALI"],
+    coCurricular: coCurricularSubjects.gradesOneToFour,
   },
   {
     className: "GRADE_TWO",
@@ -40,6 +86,7 @@ const examSubjectsByClass = [
       "TEACHING_OF_ISLAM",
     ],
     school: ["ENGLISH", "MATHEMATICS", "BENGALI"],
+    coCurricular: coCurricularSubjects.gradesOneToFour,
   },
   {
     className: "GRADE_THREE",
@@ -60,6 +107,7 @@ const examSubjectsByClass = [
       "BANGLADESH_AND_GLOBAL_STUDIES",
       "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesOneToFour,
   },
   {
     className: "GRADE_FOUR",
@@ -81,6 +129,7 @@ const examSubjectsByClass = [
       "BANGLADESH_AND_GLOBAL_STUDIES",
       "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesOneToFour,
   },
   {
     className: "GRADE_FIVE",
@@ -102,6 +151,7 @@ const examSubjectsByClass = [
       "BANGLADESH_AND_GLOBAL_STUDIES",
       "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesFiveToEight,
   },
   {
     className: "GRADE_SIX",
@@ -119,8 +169,6 @@ const examSubjectsByClass = [
       "ICT",
       "AGRICULTURE",
       "HOME_SCIENCE",
-      "LEARNING_WITH_HAPPINESS",
-      "VOCATIONAL_EDUCATION",
     ],
     school: [
       "ENGLISH_1ST",
@@ -133,10 +181,9 @@ const examSubjectsByClass = [
       "ICT",
       "AGRICULTURE",
       "HOME_SCIENCE",
-      "LEARNING_WITH_HAPPINESS",
-      "VOCATIONAL_EDUCATION",
-      "RELIGION",
+      "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesFiveToEight,
   },
   {
     className: "GRADE_SEVEN",
@@ -154,7 +201,6 @@ const examSubjectsByClass = [
       "ICT",
       "AGRICULTURE",
       "HOME_SCIENCE",
-      "VOCATIONAL_EDUCATION",
     ],
     school: [
       "ENGLISH_1ST",
@@ -167,9 +213,9 @@ const examSubjectsByClass = [
       "ICT",
       "AGRICULTURE",
       "HOME_SCIENCE",
-      "VOCATIONAL_EDUCATION",
-      "RELIGION",
+      "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesFiveToEight,
   },
   {
     className: "GRADE_EIGHT",
@@ -199,8 +245,9 @@ const examSubjectsByClass = [
       "ICT",
       "AGRICULTURE",
       "HOME_SCIENCE",
-      "RELIGION",
+      "ISLAM_AND_MORAL_EDUCATION",
     ],
+    coCurricular: coCurricularSubjects.gradesFiveToEight,
   },
 ];
 
@@ -227,11 +274,13 @@ export const runSeedExamSubjects = async () => {
   }
 
   const data = examSubjectsByClass.flatMap(
-    ({ className, madrasha, school }) => {
+    ({ className, madrasha, school, coCurricular }) => {
       const classId = classIds.get(className);
 
       if (!classId) {
-        throw new Error(`Class ${className} was not loaded for exam subject seeding.`);
+        throw new Error(
+          `Class ${className} was not loaded for exam subject seeding.`,
+        );
       }
 
       return [
@@ -239,28 +288,74 @@ export const runSeedExamSubjects = async () => {
           class_id: classId,
           section: Section.MADRASHA,
           version: Version.ARABIC,
-          subjects: [...madrasha, ...commonExamSubjects],
+          mainSubjects: madrasha,
         },
         {
           class_id: classId,
           section: Section.SCHOOL,
           version: Version.ENGLISH,
-          subjects: [...school, ...commonExamSubjects],
+          mainSubjects: school,
         },
-      ].flatMap(({ class_id, section, version, subjects }) =>
-        subjects.map((exam_subject_name) => ({
+      ].flatMap(({ class_id, section, version, mainSubjects }) => [
+        ...mainSubjects.map((exam_subject_name) => ({
           class_id,
           section,
           version,
+          department: Department.GENERAL,
           exam_subject_name,
+          exam_subject_type: ExamSubjectType.MAIN,
         })),
-      );
+        ...coCurricular.map((exam_subject_name) => ({
+          class_id,
+          section,
+          version,
+          department: Department.GENERAL,
+          exam_subject_name,
+          exam_subject_type: ExamSubjectType.CO_CURRICULAR_ACTIVITIES,
+        })),
+        ...moralAndMannersSubjects.map((exam_subject_name) => ({
+          class_id,
+          section,
+          version,
+          department: Department.GENERAL,
+          exam_subject_name,
+          exam_subject_type: ExamSubjectType.MORAL_AND_MANNERS_EVALUATION,
+        })),
+      ]);
     },
   );
 
-  const result = await prisma.examSubject.createMany({
-    data,
-    skipDuplicates: true,
+  const result = await prisma.$transaction(async (transaction) => {
+    const createResult = await transaction.examSubject.createMany({
+      data,
+      skipDuplicates: true,
+    });
+
+    for (const examSubjectType of [
+      ExamSubjectType.MAIN,
+      ExamSubjectType.CO_CURRICULAR_ACTIVITIES,
+      ExamSubjectType.MORAL_AND_MANNERS_EVALUATION,
+    ]) {
+      const matchingSubjects = data.filter(
+        (subject) => subject.exam_subject_type === examSubjectType,
+      );
+      await transaction.examSubject.updateMany({
+        where: {
+          OR: matchingSubjects.map(
+            ({ class_id, section, version, exam_subject_name }) => ({
+              class_id,
+              section,
+              version,
+              department: Department.GENERAL,
+              exam_subject_name,
+            }),
+          ),
+        },
+        data: { exam_subject_type: examSubjectType },
+      });
+    }
+
+    return createResult;
   });
 
   console.log(`Exam subjects seeded. Created ${result.count} new entries.`);

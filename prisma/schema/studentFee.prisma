@@ -41,7 +41,7 @@ model StudentFeePayment {
   receipt_number         String?             @unique
   online_payment_gateway String?
   online_tran_id         String?             @unique
-  online_payment_status  OnlinePaymentStatus @default(SUCCESS)
+  payment_status  OnlinePaymentStatus @default(SUCCESS)
   online_tran_date       DateTime?
   online_cancel_reason   String?
   online_fail_reason     String?

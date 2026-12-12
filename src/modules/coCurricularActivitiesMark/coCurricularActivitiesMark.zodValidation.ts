@@ -23,12 +23,16 @@ const classHistoryId = z4.uuid({
       : "Invalid class history ID format.",
 });
 
+const examSubjectId = z4.uuid({
+  error: (issue) =>
+    issue.input === undefined
+      ? "Exam subject ID is required."
+      : "Invalid exam subject ID format.",
+});
+
 const coCurricularActivitiesMarkFields = {
-  al_quran_grade: grade("Al Quran grade"),
-  conversation: grade("Conversation grade"),
-  akhlake_hasanah: grade("Akhlake hasanah grade"),
-  cultural_activities: grade("Cultural activities grade"),
-  sports_scouts: grade("Sports and scouts grade"),
+  exam_subject_id: examSubjectId,
+  subject_grade: grade("Subject grade"),
   exam_type: examType,
   class_history_id: classHistoryId,
 };
@@ -40,17 +44,19 @@ const updateCoCurricularActivitiesMarkZodSchema = z4.object(
   coCurricularActivitiesMarkFields,
 );
 const coCurricularActivitiesMarkIdParamsZodSchema = z4.object({
-  co_curricular_activities_id: z4.uuid("Invalid co-curricular activities mark ID format."),
+  co_curricular_activities_id: z4.uuid(
+    "Invalid co-curricular activities mark ID format.",
+  ),
 });
 
 const updateCoCurricularActivitiesMarkFieldZodSchema = z4.discriminatedUnion(
   "field",
   [
-    z4.object({ field: z4.literal("al_quran_grade"), value: grade("Al Quran grade") }),
-    z4.object({ field: z4.literal("conversation"), value: grade("Conversation grade") }),
-    z4.object({ field: z4.literal("akhlake_hasanah"), value: grade("Akhlake hasanah grade") }),
-    z4.object({ field: z4.literal("cultural_activities"), value: grade("Cultural activities grade") }),
-    z4.object({ field: z4.literal("sports_scouts"), value: grade("Sports and scouts grade") }),
+    z4.object({ field: z4.literal("exam_subject_id"), value: examSubjectId }),
+    z4.object({
+      field: z4.literal("subject_grade"),
+      value: grade("Subject grade"),
+    }),
     z4.object({ field: z4.literal("exam_type"), value: examType }),
     z4.object({
       field: z4.literal("class_history_id"),

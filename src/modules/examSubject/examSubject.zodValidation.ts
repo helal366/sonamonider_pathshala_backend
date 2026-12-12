@@ -1,4 +1,4 @@
-import { Department, Section, Version } from "#db-client";
+import { Department, ExamSubjectType, Section, Version } from "#db-client";
 import z4 from "zod/v4";
 // ===================================================================
 // EXAM SUBJECT ID PARAMS ZOD SCHEMA
@@ -34,6 +34,10 @@ const createExamSubjectZodSchema = z4.object({
     .string({ error: "Invalid exam subject name" })
     .trim()
     .min(1, "Exam subject name is required"),
+  exam_subject_type: z4
+  .enum(ExamSubjectType, "Invalid exam subject type")
+  .optional()
+  .default("MAIN")
 });
 export type TCreateExamSubjectZodSchema = z4.infer<
   typeof createExamSubjectZodSchema
@@ -51,6 +55,7 @@ const updateExamSubjectZodSchema = z4.object({
     .string({ error: "Invalid exam subject name" })
     .trim()
     .min(1, "Exam subject name is required"),
+  exam_subject_type:z4.enum(ExamSubjectType, "Invalid exam subject type"),
   is_active: z4.boolean(),
 });
 export type TUpdateExamSubjectZodSchema = z4.infer<
@@ -100,6 +105,16 @@ const updateExamSubjectSingleFieldZodSchema = z4.discriminatedUnion("field", [
             ? "Department is required."
             : "Invalid Department format.",
       }),
+  }),
+  z4.object({
+    field: z4.literal("exam_subject_type"),
+    value: z4
+      .enum(ExamSubjectType, {
+        error: (issue)=> 
+          issue.input === undefined
+          ? "Exam Subject Type is required."
+          : "Invalid exam subject type format."
+      })
   }),
   z4.object({
     field: z4.literal("exam_subject_name"),

@@ -209,6 +209,19 @@ const getSingleUser = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+// ============================================================
+// GET ACADEMIC STAFFS CONTROLLER
+// ============================================================
+const getAllAcademicStaff = catchAsync(async (req: Request, res: Response) => {
+  helperFunctions.requiredUser(req);
+  const result = await userGetServices.getAllAcademicStaff();
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: `User retrieved successfully.`,
+    data: result,
+  });
+});
 export const userController = {
   createUser,
   changeUserPosition,
@@ -221,4 +234,5 @@ export const userController = {
   getInactiveUsers,
   getSoftDeletedUsers,
   getSingleUser,
+  getAllAcademicStaff,
 };

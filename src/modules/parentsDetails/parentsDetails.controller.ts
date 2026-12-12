@@ -90,7 +90,7 @@ const updateParentsDetailsField = catchAsync(
     sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
-      message: "Father details updated successfully.",
+      message: "Parents details updated successfully.",
       data: result,
     });
   },
@@ -117,7 +117,7 @@ const disconnectParentsDetails = catchAsync(
     sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
-      message: "Father details disconnected successfully.",
+      message: "Parents details disconnected successfully.",
       data: result,
     });
   },

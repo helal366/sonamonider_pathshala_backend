@@ -33,24 +33,6 @@ const updateSubject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const updateSubjectSingleField = catchAsync(
-  async (req: Request, res: Response) => {
-    const user = helperFunctions.requiredUser(req);
-    const { general_subject_id } = req.params as unknown as TUpdateGeneralSubjectParams;
-    const result = await subjectServices.updateSubjectSingleField(
-      req.body,
-      user,
-      general_subject_id,
-    );
-    sendResponse(res, {
-      success: true,
-      statusCode: StatusCodes.OK,
-      message: "Subject field updated successfully.",
-      data: result,
-    });
-  },
-);
-
 const deleteSubject = catchAsync(async (req: Request, res: Response) => {
   const user = helperFunctions.requiredUser(req);
   const { general_subject_id } = req.params as unknown as TDeleteGeneralSubjectParams;
@@ -89,7 +71,6 @@ const getSingleSubject = catchAsync(async (req: Request, res: Response) => {
 export const subjectController = {
   createSubject,
   updateSubject,
-  updateSubjectSingleField,
   deleteSubject,
   getAllSubjects,
   getSingleSubject,

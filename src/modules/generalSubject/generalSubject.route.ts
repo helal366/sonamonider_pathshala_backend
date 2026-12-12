@@ -25,14 +25,6 @@ router.patch(
   subjectController.updateSubject,
 );
 
-router.patch(
-  "/update_single_general_subject_field/:general_subject_id",
-  userAuth(Role.SUPER_ADMIN),
-  validateZodParams(subjectZodSchema.updateGeneralSubjectIdParamsZodSchema),
-  validateZodSchema(subjectZodSchema.updateGeneralSubjectSingleFieldZodSchema),
-  subjectController.updateSubjectSingleField,
-);
-
 router.delete(
   "/delete_general_subject/:general_subject_id",
   userAuth(Role.SUPER_ADMIN),

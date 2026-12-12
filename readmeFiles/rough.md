@@ -83,21 +83,17 @@ i have updated the zod and route file of coCurricularActivitiesMark module. the 
 
 ***********************************************************
 ### COMMAND FOR EXAM SUBJECTS:
-check seed folder and all the seed files and ExamSubject prisma model.
-i have created a folder name as seedExamSubject and a file name as runSeedExamSubject.ts .
-create seed function exam subjects and command in package.json as seedExamSubject. important: madrasha means Section: MADRASHA and Version: ARABIC. school means Section: SCHOOL, Version: ENGLISH
+check seed folder and all the seed files and ExamSubject prisma model and related enums.
+i have created a folder name as seedExamSubject and seed function already. and another file name as runSeedExamSubject.ts and writen necessary fucntions. but in data, there are some updates and the updated data are attached as follows. one enum is added in updated data that is ExamSubjectType. so update seed files accordingly.
+important: madrasha means Section: MADRASHA and Version: ARABIC. school means Section: SCHOOL, Version: ENGLISH
 
-- exam subjects for playgroup madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
+**************************************************************************************
+* FOR ExamSubjectType MAIN
+**************************************************************************************
 
-- exam subjects for playgroup school are: ENGLISH, MATHEMATICS, BENGALI.
+- exam subjects for playgroup, nursery, kindergarten madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
 
-- exam subjects for nursery madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
-
-- exam subjects for nursery school are: ENGLISH, MATHEMATICS, BENGALI.
-
-- exam subjects for KINDERGARTEN madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI.
-
-- exam subjects for KINDERGARTEN school are: ENGLISH, MATHEMATICS, BENGALI.
+- exam subjects for playgroup, nursery, kindergarten school are: ENGLISH, MATHEMATICS, BENGALI.
 
 - exam subjects for grade one madrasha are: ARABIC, ENGLISH, MATHEMATICS, BENGALI, TEACHING_OF_ISLAM
 
@@ -131,5 +127,19 @@ create seed function exam subjects and command in package.json as seedExamSubjec
 
 - exam subjects for grade eight school are: ENGLISH_1ST, ENGLISH_2ND, MATHEMATICS, BENGALI_1ST, BENGALI_2ND, SCIENCE, BANGLADESH_AND_GLOBAL_STUDIES, ICT, AGRICULTURE, HOME_SCIENCE, ISLAM_AND_MORAL_EDUCATION
 
-- for all class: GENERAL_KNOWLEDGE and SPOKEN_HOUR
+**************************************************************************************
+* FOR ExamSubjectType CO_CURRICULAR_ACTIVITIES
+***************************************************************************************
 
+- exam subjects for playgroup madrasha and school both are: SPOKEN_HOUR, DRAWING, AKHLAKE_HASANAH, CULTURUL_ACTIVITIES, SPORTS_AND_SCOUT
+
+- exam subjects for nursery, KINDERGARTEN madrasha and school both are: GENERAL_KNOWLEDGE, SPOKEN_HOUR, DRAWING, AKHLAKE_HASANAH, CULTURUL_ACTIVITIES, SPORTS_AND_SCOUT, 
+
+- exam subjects for grade one, grade two, grade three, grade four madrasha and school both are: GENERAL_KNOWLEDGE, SPOKEN_HOUR, AKHLAKE_HASANAH, CULTURUL_ACTIVITIES, SPORTS_AND_SCOUT
+
+- exam subjects for grade five, grade six, grade seven, grade eight madrasha and school both are: SPOKEN_HOUR, AKHLAKE_HASANAH, CULTURUL_ACTIVITIES, SPORTS_AND_SCOUT
+
+**************************************************************************************
+* FOR ExamSubjectType MORAL_AND_MANNERS_EVALUATION
+***************************************************************************************
+- exam subjects for all classes both madrasha and school are: CLEANLINESS, CLASS_PERFORMANCE, SPEAKING_THE_TRUTH, SPEAKING_THE_CORRECT, SALAT_AND_RELIGIOUS_WORK

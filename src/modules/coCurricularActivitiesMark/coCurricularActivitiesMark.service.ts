@@ -1,4 +1,9 @@
-import { ExamType, Prisma } from "#db-client";
+import {
+  ExamSubjectType,
+  ExamType,
+  Prisma,
+  ResultGrade,
+} from "#db-client";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
 import { prisma } from "../../lib/prisma.js";
@@ -15,19 +20,56 @@ const entityName = "coCurricularActivitiesMark";
 const ensureClassHistoryAvailable = async (
   transaction: Prisma.TransactionClient,
   classHistoryId: string,
+  examSubjectId: string,
   examType: ExamType,
   markId?: string,
 ) => {
-  const history = await transaction.classHistory.findUnique({
-    where: { id: classHistoryId },
-    select: { id: true },
-  });
+  const [history, examSubject] = await Promise.all([
+    transaction.classHistory.findUnique({
+      where: { id: classHistoryId },
+      select: {
+        id: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+      },
+    }),
+    transaction.examSubject.findUnique({
+      where: { id: examSubjectId },
+      select: {
+        id: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+        exam_subject_type: true,
+      },
+    }),
+  ]);
   if (!history) {
     throw new AppError("Class history not found.", StatusCodes.NOT_FOUND);
+  }
+  if (!examSubject) {
+    throw new AppError("Exam subject not found.", StatusCodes.NOT_FOUND);
+  }
+  if (
+    examSubject.exam_subject_type !==
+      ExamSubjectType.CO_CURRICULAR_ACTIVITIES ||
+    examSubject.class_id !== history.class_id ||
+    examSubject.section !== history.section ||
+    examSubject.version !== history.version ||
+    examSubject.department !== history.department
+  ) {
+    throw new AppError(
+      "Exam subject does not belong to this class history or mark category.",
+      StatusCodes.BAD_REQUEST,
+    );
   }
   const duplicate = await transaction.coCurricularActivitiesMark.findFirst({
     where: {
       class_history_id: classHistoryId,
+      exam_subject_id: examSubjectId,
       exam_type: examType,
       ...(markId && { id: { not: markId } }),
     },
@@ -35,7 +77,7 @@ const ensureClassHistoryAvailable = async (
   });
   if (duplicate) {
     throw new AppError(
-      "A co-curricular activities mark already exists for this class history and exam type.",
+      "A co-curricular activities mark already exists for this class history, exam subject, and exam type.",
       StatusCodes.CONFLICT,
     );
   }
@@ -49,6 +91,7 @@ const createCoCurricularActivitiesMark = async (
     await ensureClassHistoryAvailable(
       transaction,
       payload.class_history_id,
+      payload.exam_subject_id,
       payload.exam_type,
     );
 
@@ -128,6 +171,7 @@ const updateCoCurricularActivitiesMark = async (
     await ensureClassHistoryAvailable(
       transaction,
       payload.class_history_id,
+      payload.exam_subject_id,
       payload.exam_type,
       id,
     );
@@ -176,28 +220,19 @@ const updateCoCurricularActivitiesMarkField = async (
       );
     }
 
-    let currentValue: ExamType | string;
+    let currentValue: ExamType | ResultGrade | string;
     switch (payload.field) {
       case "class_history_id":
         currentValue = existing.class_history?.id ?? "";
         break;
+      case "exam_subject_id":
+        currentValue = existing.exam_subject_id;
+        break;
       case "exam_type":
         currentValue = existing.exam_type;
         break;
-      case "al_quran_grade":
-        currentValue = existing.al_quran_grade;
-        break;
-      case "conversation":
-        currentValue = existing.conversation;
-        break;
-      case "akhlake_hasanah":
-        currentValue = existing.akhlake_hasanah;
-        break;
-      case "cultural_activities":
-        currentValue = existing.cultural_activities;
-        break;
-      case "sports_scouts":
-        currentValue = existing.sports_scouts;
+      case "subject_grade":
+        currentValue = existing.subject_grade;
         break;
     }
     if (currentValue === payload.value) {
@@ -216,29 +251,25 @@ const updateCoCurricularActivitiesMarkField = async (
     }
     const examType =
       payload.field === "exam_type" ? payload.value : existing.exam_type;
+    const examSubjectId =
+      payload.field === "exam_subject_id"
+        ? payload.value
+        : existing.exam_subject_id;
     await ensureClassHistoryAvailable(
       transaction,
       classHistoryId,
+      examSubjectId,
       examType,
       id,
     );
 
     let data: Prisma.CoCurricularActivitiesMarkUncheckedUpdateInput;
     switch (payload.field) {
-      case "al_quran_grade":
-        data = { al_quran_grade: payload.value };
+      case "exam_subject_id":
+        data = { exam_subject_id: payload.value };
         break;
-      case "conversation":
-        data = { conversation: payload.value };
-        break;
-      case "akhlake_hasanah":
-        data = { akhlake_hasanah: payload.value };
-        break;
-      case "cultural_activities":
-        data = { cultural_activities: payload.value };
-        break;
-      case "sports_scouts":
-        data = { sports_scouts: payload.value };
+      case "subject_grade":
+        data = { subject_grade: payload.value };
         break;
       case "exam_type":
         data = { exam_type: payload.value };

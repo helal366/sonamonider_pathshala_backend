@@ -7,14 +7,14 @@ model MonthlyExamMark {
   exam_subject_id String
   exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
-  january_mark   Decimal @db.Decimal(10, 2)
-  february_mark  Decimal @db.Decimal(10, 2)
-  march_mark     Decimal @db.Decimal(10, 2)
-  april_mark     Decimal @db.Decimal(10, 2)
-  july_mark      Decimal @db.Decimal(10, 2)
-  august_mark    Decimal @db.Decimal(10, 2)
-  september_mark Decimal @db.Decimal(10, 2)
-  october_mark   Decimal @db.Decimal(10, 2)
+  january_mark   Decimal? @db.Decimal(10, 2)
+  february_mark  Decimal? @db.Decimal(10, 2)
+  march_mark     Decimal? @db.Decimal(10, 2)
+  april_mark     Decimal? @db.Decimal(10, 2)
+  july_mark      Decimal? @db.Decimal(10, 2)
+  august_mark    Decimal? @db.Decimal(10, 2)
+  september_mark Decimal? @db.Decimal(10, 2)
+  october_mark   Decimal? @db.Decimal(10, 2)
 
   created_by_id String?
   created_by    User?   @relation("monthly_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -35,12 +35,13 @@ model HalfYearlyExamMark {
   class_history_id String
   class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
+
   full_mark     Decimal @db.Decimal(10, 2)
   highest_mark  Decimal @db.Decimal(10, 2)
   obtained_mark Decimal @db.Decimal(10, 2)
 
-  exam_subject_id String
-  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
   created_by_id String?
   created_by    User?   @relation("half_yearly_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -61,12 +62,12 @@ model AnnualExamMark {
   class_history_id String?
   class_history    ClassHistory? @relation(fields: [class_history_id], references: [id])
 
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
+
   full_mark     Decimal @db.Decimal(10, 2)
   highest_mark  Decimal @db.Decimal(10, 2)
   obtained_mark Decimal @db.Decimal(10, 2)
-
-  exam_subject_id String
-  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
 
   created_by_id String?
   created_by    User?   @relation("annual_exam_mark_created_by", fields: [created_by_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -87,11 +88,10 @@ model CoCurricularActivitiesMark {
   class_history_id String
   class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
-  al_quran_grade      ResultGrade
-  conversation        ResultGrade
-  akhlake_hasanah     ResultGrade
-  cultural_activities ResultGrade
-  sports_scouts       ResultGrade
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
+
+  subject_grade      ResultGrade
 
   exam_type ExamType
 
@@ -104,7 +104,7 @@ model CoCurricularActivitiesMark {
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
 
-  @@unique([class_history_id, exam_type])
+  @@unique([class_history_id, exam_subject_id, exam_type])
   @@map("co_curricular_activities")
 }
 
@@ -114,11 +114,10 @@ model MoralMannersEvaluationMark {
   class_history_id String
   class_history    ClassHistory @relation(fields: [class_history_id], references: [id])
 
-  cleanliness          ResultGrade
-  class_performance    ResultGrade
-  speaking_the_truth   ResultGrade
-  speaking_the_correct ResultGrade
-  salat_religious_work ResultGrade
+  exam_subject_id String
+  exam_subject    ExamSubject @relation(fields: [exam_subject_id], references: [id])
+
+  subject_grade      ResultGrade
 
   exam_type ExamType
 
@@ -131,7 +130,7 @@ model MoralMannersEvaluationMark {
   created_at DateTime  @default(now())
   updated_at DateTime? @updatedAt
 
-  @@unique([class_history_id, exam_type])
+  @@unique([class_history_id, exam_subject_id, exam_type])
   @@map("moral_manners_evaluation")
 }
 
@@ -141,7 +140,11 @@ model ExamSubject {
   class_id String
   class    Class  @relation(fields: [class_id], references: [id])
 
-  monthlyExamMarks MonthlyExamMark[]
+  monthly_exam_marks MonthlyExamMark[]
+  co_curricular_activities_marks CoCurricularActivitiesMark[]
+  moral_manners_evaluation_marks MoralMannersEvaluationMark[]
+
+  exam_subject_type ExamSubjectType @default(MAIN)
 
   section           Section
   version           Version

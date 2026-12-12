@@ -25,7 +25,12 @@ const assertManagementAccountant = (loggedInUser: TLoggedInUser) => {
 };
 
 const toAuditValue = (value: unknown): string | number | boolean | null => {
-  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
     return value;
   }
   if (value instanceof Date) {
@@ -57,32 +62,33 @@ const createStudentFeeAssessment = async (
       throw new AppError("Class history not found.", StatusCodes.NOT_FOUND);
     }
 
-    const standardStudentFeeRates = await transaction.standardStudentFeeRate.findMany({
-      where: {
-        fee_type: payload.fee_type,
-        billing_frequency: payload.billing_frequency,
-        section: classHistory.section,
-        version: classHistory.version,
-        department: classHistory.department,
-        assigned_classes: {
-          some: {
-            class_id: classHistory.class_id
-          }
-        }
-      },
-    });
+    const standardStudentFeeRates =
+      await transaction.standardStudentFeeRate.findMany({
+        where: {
+          fee_type: payload.fee_type,
+          billing_frequency: payload.billing_frequency,
+          section: classHistory.section,
+          version: classHistory.version,
+          department: classHistory.department,
+          assigned_classes: {
+            some: {
+              class_id: classHistory.class_id,
+            },
+          },
+        },
+      });
     if (standardStudentFeeRates.length === 0) {
       throw new AppError(
         "Standard student fee rate not found for the student.",
         StatusCodes.NOT_FOUND,
       );
-    };
+    }
     if (standardStudentFeeRates.length > 1) {
       throw new AppError(
         "Multiple standard student fee rates match this class history and fee type.",
         StatusCodes.CONFLICT,
       );
-    };
+    }
     const standardStudentFeeRate = standardStudentFeeRates[0];
     if (!standardStudentFeeRate) {
       throw new AppError(
@@ -118,7 +124,7 @@ const createStudentFeeAssessment = async (
         action: "CREATE",
         changed_by_id: loggedInUser.user_id,
         old_value: Prisma.JsonNull,
-        new_value: JSON.parse(JSON.stringify(created)) as Prisma.InputJsonValue
+        new_value: JSON.parse(JSON.stringify(created)) as Prisma.InputJsonValue,
       },
     });
 
@@ -266,9 +272,7 @@ const deleteStudentFeeAssessment = async (
 // ======================================================
 // GET ALL STUDENT FEE ASSESSMENT SERVICE LAYER
 // ======================================================
-const getAllStudentFeeAssessments= async(
-   loggedInUser: TLoggedInUser,
-)=>{
+const getAllStudentFeeAssessments = async (loggedInUser: TLoggedInUser) => {
   assertManagementAccountant(loggedInUser);
   return prisma.studentFeeAssessment.findMany({
     orderBy: [{ created_at: "desc" }, { id: "asc" }],
@@ -281,7 +285,7 @@ const getAllStudentFeeAssessments= async(
 const getStudentFeeAssessmentByStudentId = async (
   loggedInUser: TLoggedInUser,
   student_id: string,
-  academic_year_name: string
+  academic_year_name: string,
 ) => {
   assertManagementAccountant(loggedInUser);
 
@@ -292,14 +296,13 @@ const getStudentFeeAssessmentByStudentId = async (
       class_history: {
         where: {
           academic_year: {
-            academic_year_name
+            academic_year_name,
           },
         },
         include: {
-          student_fee_assessments: true
-        }
+          student_fee_assessments: true,
+        },
       },
-      
     },
   });
   if (!student) {
@@ -334,7 +337,7 @@ const getAllStudentFeePayments = async (loggedInUser: TLoggedInUser) => {
 const getStudentFeePaymentsByStudentId = async (
   loggedInUser: TLoggedInUser,
   student_id: string,
-  academic_year_name: string
+  academic_year_name: string,
 ) => {
   assertManagementAccountant(loggedInUser);
 
@@ -343,27 +346,29 @@ const getStudentFeePaymentsByStudentId = async (
     select: {
       class_history: {
         where: {
-          academic_year :{
-            academic_year_name
-          }
+          academic_year: {
+            academic_year_name,
+          },
         },
         include: {
-          student_fee_payments: true
-        }
-      }
+          student_fee_payments: true,
+        },
+      },
     },
   });
   if (!student) {
     throw new AppError("Student not found.", StatusCodes.NOT_FOUND);
   }
 
-   if (student.class_history.length === 0) {
+  if (student.class_history.length === 0) {
     throw new AppError(
       "Student class history not found for this academic year.",
       StatusCodes.NOT_FOUND,
     );
   }
-  return student.class_history.flatMap((history)=>history.student_fee_payments);
+  return student.class_history.flatMap(
+    (history) => history.student_fee_payments,
+  );
 };
 
 // ======================================================
@@ -375,21 +380,21 @@ const createStudentFeePayment = async (
 ) => {
   assertManagementAccountant(loggedInUser);
   return prisma.$transaction(async (tx) => {
-    const academicYear =await tx.academicYear.findUnique({
-        where: { id: payload.academic_year_id },
-        select: { id: true, academic_year_name: true },
-      });
+    const academicYear = await tx.academicYear.findUnique({
+      where: { id: payload.academic_year_id },
+      select: { id: true, academic_year_name: true },
+    });
 
     if (!academicYear) {
       throw new AppError("Academic year not found.", StatusCodes.NOT_FOUND);
     }
-    
+
     const classHistory = await tx.classHistory.findFirst({
       where: {
         student_id: payload.student_id,
-        academic_year_id: payload.academic_year_id
+        academic_year_id: payload.academic_year_id,
       },
-      select: {id: true}
+      select: { id: true },
     });
     if (!classHistory) {
       throw new AppError(
@@ -397,15 +402,14 @@ const createStudentFeePayment = async (
         StatusCodes.NOT_FOUND,
       );
     }
-    const class_history_id = classHistory.id
+    const class_history_id = classHistory.id;
     const created = await tx.studentFeePayment.create({
       data: {
         ...payload,
         class_history_id,
-        online_payment_status:
-          payload.online_payment_status ?? OnlinePaymentStatus.SUCCESS,
-        ...(payload.online_payment_status &&
-          payload.online_payment_status !== OnlinePaymentStatus.SUCCESS && {
+        payment_status: payload.payment_status ?? OnlinePaymentStatus.SUCCESS,
+        ...(payload.payment_status &&
+          payload.payment_status !== OnlinePaymentStatus.SUCCESS && {
             paid_at: null,
           }),
         created_by_id: loggedInUser.user_id,
@@ -418,7 +422,7 @@ const createStudentFeePayment = async (
         action: "CREATE",
         changed_by_id: loggedInUser.user_id,
         old_value: Prisma.JsonNull,
-        new_value: toAuditJson(created)
+        new_value: toAuditJson(created),
       },
     });
 
@@ -438,16 +442,21 @@ const updateStudentFeePaymentField = async (
   const { field, value } = payload;
 
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.studentFeePayment.findUnique({ where: { id:student_fee_payment_id } });
+    const existing = await tx.studentFeePayment.findUnique({
+      where: { id: student_fee_payment_id },
+    });
     if (!existing) {
-      throw new AppError("Student fee payment not found.", StatusCodes.NOT_FOUND);
+      throw new AppError(
+        "Student fee payment not found.",
+        StatusCodes.NOT_FOUND,
+      );
     }
 
     const updated = await tx.studentFeePayment.update({
       where: { id: student_fee_payment_id },
       data: {
         [field]: value,
-        ...(field === "online_payment_status" && {
+        ...(field === "payment_status" && {
           paid_at:
             value === OnlinePaymentStatus.SUCCESS
               ? (existing.paid_at ?? new Date())
@@ -458,14 +467,14 @@ const updateStudentFeePaymentField = async (
     });
 
     const oldValue =
-      field === "online_payment_status"
+      field === "payment_status"
         ? {
             [field]: toAuditValue(existing[field]),
             paid_at: toAuditValue(existing.paid_at),
           }
         : { [field]: toAuditValue(existing[field]) };
     const newValue =
-      field === "online_payment_status"
+      field === "payment_status"
         ? {
             [field]: toAuditValue(value),
             paid_at: toAuditValue(updated.paid_at),
@@ -497,12 +506,19 @@ const deleteStudentFeePayment = async (
   assertManagementAccountant(loggedInUser);
 
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.studentFeePayment.findUnique({ where: { id: student_fee_payment_id } });
+    const existing = await tx.studentFeePayment.findUnique({
+      where: { id: student_fee_payment_id },
+    });
     if (!existing) {
-      throw new AppError("Student fee payment not found.", StatusCodes.NOT_FOUND);
+      throw new AppError(
+        "Student fee payment not found.",
+        StatusCodes.NOT_FOUND,
+      );
     }
 
-    const deleted = await tx.studentFeePayment.delete({ where: { id: student_fee_payment_id } });
+    const deleted = await tx.studentFeePayment.delete({
+      where: { id: student_fee_payment_id },
+    });
 
     await tx.auditLog.create({
       data: {

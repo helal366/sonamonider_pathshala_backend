@@ -69,6 +69,7 @@ const getSoftDeletedUsers=async()=>{
   }
   return softDeletedUsers;
 }
+
 // ============================================================
 // GET SINGLE USER SERVICE LAYER
 // ============================================================
@@ -85,6 +86,36 @@ const getSingleUser = async (id: string) => {
 
   return singleUser;
 };
+// ============================================================
+// GET ACADEMIC STAFFS SERVICE LAYER
+// ============================================================
+const getAllAcademicStaff = async () => {
+  const academicStaffs = await prisma.user.findMany({
+    where: {
+      current_role: { 
+        in: ["ACADEMIC", "TEACHER_ADMIN"]
+      }
+    },
+    select:{
+      id: true, 
+      full_name: true,
+      mobile_number: true,
+      email: true,
+      current_role: true,
+      academic_staff_profile: {
+        select: {
+          id: true, 
+        }
+      }
+    },
+  });
+
+  if (!academicStaffs) {
+    throw new AppError("User not found.", StatusCodes.NOT_FOUND);
+  }
+
+  return academicStaffs;
+};
 
 export const userGetServices = {
   getAllUsers,
@@ -92,4 +123,5 @@ export const userGetServices = {
   getInactiveUsers,
   getSoftDeletedUsers,
   getSingleUser,
+  getAllAcademicStaff
 };

@@ -22,8 +22,12 @@ const fields = [
   "october_mark",
 ] as const;
 
-const auditValues = (record: Record<(typeof fields)[number], Prisma.Decimal>) =>
-  Object.fromEntries(fields.map((field) => [field, record[field].toNumber()]));
+const auditValues = (
+  record: Record<(typeof fields)[number], Prisma.Decimal | null>,
+) =>
+  Object.fromEntries(
+    fields.map((field) => [field, record[field]?.toNumber() ?? null]),
+  );
 
 const ensureClassHistoryAvailable = async (
   transaction: Prisma.TransactionClient,
@@ -185,7 +189,7 @@ const updateMonthlyExamMarkField = async (
         ? existing.class_history?.id ?? ""
         : payload.field === "exam_subject_id"
           ? existing.exam_subject_id
-          : existing[payload.field].toNumber();
+          : (existing[payload.field]?.toNumber() ?? null);
     if (currentValue === payload.value) {
       throw new AppError("Field value already exists.", StatusCodes.CONFLICT);
     }

@@ -28,7 +28,7 @@ const createExamSubject = async (
   loggedInUser: TLoggedInUser,
   payload: TCreateExamSubjectZodSchema,
 ) => {
-  const { class_id, section, version, department, exam_subject_name } = payload;
+  const { class_id, section, version, department, exam_subject_name, exam_subject_type } = payload;
   //   Find class and check existance
   const findClass = await prisma.class.findUnique({
     where: { id: class_id },
@@ -49,6 +49,7 @@ const createExamSubject = async (
       section,
       version,
       department: department ?? "GENERAL",
+      exam_subject_type: exam_subject_type ?? "MAIN",
       exam_subject_name,
     },
   });
@@ -63,6 +64,7 @@ const createExamSubject = async (
           section,
           version,
           department: department ?? "GENERAL",
+          exam_subject_type: exam_subject_type ?? "MAIN",
           exam_subject_name,
           created_by_id: loggedInUser.user_id,
         },
@@ -75,14 +77,7 @@ const createExamSubject = async (
           changed_by: { connect: { id: loggedInUser.user_id } },
           action: "CREATE",
           old_value: Prisma.JsonNull,
-          new_value: {
-            class_id,
-            section,
-            version,
-            department: department ?? "GENERAL",
-            exam_subject_name,
-            is_active: created.is_active,
-          },
+          new_value: toAuditJson(created),
         },
       });
       return created;
@@ -105,8 +100,11 @@ const deleteExamSubject = async (
       include: {
         _count: {
           select: {
+            monthly_exam_marks: true,
             half_yearly_exam_marks: true,
             annual_exam_marks: true,
+            co_curricular_activities_marks: true,
+            moral_manners_evaluation_marks: true,
           },
         },
       },
@@ -115,11 +113,14 @@ const deleteExamSubject = async (
       throw new AppError(`Exam subject not found.`, StatusCodes.NOT_FOUND);
     }
     const totalCount =
+      examSubject._count.monthly_exam_marks +
       examSubject._count.half_yearly_exam_marks +
-      examSubject._count.annual_exam_marks;
+      examSubject._count.annual_exam_marks +
+      examSubject._count.co_curricular_activities_marks +
+      examSubject._count.moral_manners_evaluation_marks;
     if (totalCount > 0) {
       throw new AppError(
-        `Cannot delete this subject. It contains active exam mark entries. Please clear the marks first.`,
+        `Cannot delete this subject. It contains exam mark entries. Please clear the marks first.`,
         StatusCodes.CONFLICT,
       );
     }

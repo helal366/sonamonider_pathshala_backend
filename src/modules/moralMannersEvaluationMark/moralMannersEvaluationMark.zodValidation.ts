@@ -23,12 +23,16 @@ const classHistoryId = z4.uuid({
       : "Invalid class history ID format.",
 });
 
+const examSubjectId = z4.uuid({
+  error: (issue) =>
+    issue.input === undefined
+      ? "Exam subject ID is required."
+      : "Invalid exam subject ID format.",
+});
+
 const moralMannersEvaluationMarkFields = {
-  cleanliness: grade("Cleanliness grade"),
-  class_performance: grade("Class performance grade"),
-  speaking_the_truth: grade("Speaking the truth grade"),
-  speaking_the_correct: grade("Speaking correctly grade"),
-  salat_religious_work: grade("Salat and religious work grade"),
+  exam_subject_id: examSubjectId,
+  subject_grade: grade("Subject grade"),
   exam_type: examType,
   class_history_id: classHistoryId,
 };
@@ -48,11 +52,11 @@ const moralMannersEvaluationMarkIdParamsZodSchema = z4.object({
 const updateMoralMannersEvaluationMarkFieldZodSchema = z4.discriminatedUnion(
   "field",
   [
-    z4.object({ field: z4.literal("cleanliness"), value: grade("Cleanliness grade") }),
-    z4.object({ field: z4.literal("class_performance"), value: grade("Class performance grade") }),
-    z4.object({ field: z4.literal("speaking_the_truth"), value: grade("Speaking the truth grade") }),
-    z4.object({ field: z4.literal("speaking_the_correct"), value: grade("Speaking correctly grade") }),
-    z4.object({ field: z4.literal("salat_religious_work"), value: grade("Salat and religious work grade") }),
+    z4.object({ field: z4.literal("exam_subject_id"), value: examSubjectId }),
+    z4.object({
+      field: z4.literal("subject_grade"),
+      value: grade("Subject grade"),
+    }),
     z4.object({ field: z4.literal("exam_type"), value: examType }),
     z4.object({
       field: z4.literal("class_history_id"),

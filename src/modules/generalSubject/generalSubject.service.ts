@@ -5,8 +5,8 @@ import { prisma } from "../../lib/prisma.js";
 import {
   TCreateGeneralSubjectPayload,
   TUpdateGeneralSubjectPayload,
-  TUpdateGeneralSubjectSingleFieldPayload,
 } from "./generalSubject.zodValidation.js";
+import { subjectSelect } from "../../helperFunctions/selectData/data.js";
 
 type LoggedInUser = NonNullable<Express.Request["user"]>;
 
@@ -31,6 +31,7 @@ const createSubject = async (
   return prisma.$transaction(async (tx) => {
     const subject = await tx.generalSubject.create({
       data: { general_subject_name: subjectName, created_by_id: user.user_id },
+      select: subjectSelect
     });
     await tx.auditLog.create({
       data: {
@@ -68,6 +69,7 @@ const updateSubject = async (
     const updated = await tx.generalSubject.update({
       where: { id },
       data: { general_subject_name: subjectName, updated_by_id: user.user_id },
+      select: subjectSelect,
     });
     await tx.auditLog.create({
       data: {
@@ -81,23 +83,6 @@ const updateSubject = async (
     });
     return updated;
   });
-};
-
-const updateSubjectSingleField = async (
-  payload: TUpdateGeneralSubjectSingleFieldPayload,
-  user: LoggedInUser,
-  id: string,
-) => {
-  const subjectName = payload.value.trim().toUpperCase();
-  const current = await prisma.generalSubject.findUnique({ where: { id } });
-  if (!current) throw new AppError("Subject not found.", StatusCodes.NOT_FOUND);
-  if (current.general_subject_name === subjectName) {
-    throw new AppError(
-      "The provided subject name is identical to the current record.",
-      StatusCodes.BAD_REQUEST,
-    );
-  }
-  return updateSubject({ general_subject_name: subjectName }, user, id);
 };
 
 const deleteSubject = async (id: string, user: LoggedInUser) => {
@@ -114,7 +99,10 @@ const deleteSubject = async (id: string, user: LoggedInUser) => {
   }
 
   return prisma.$transaction(async (tx) => {
-    const deleted = await tx.generalSubject.delete({ where: { id } });
+    const deleted = await tx.generalSubject.delete({ 
+      where: { id },
+      select: subjectSelect
+     });
     await tx.auditLog.create({
       data: {
         entity_id: id,
@@ -159,7 +147,6 @@ const getSingleSubject = async (id: string) => {
 export const subjectServices = {
   createSubject,
   updateSubject,
-  updateSubjectSingleField,
   deleteSubject,
   getAllSubjects,
   getSingleSubject,

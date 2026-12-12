@@ -7,6 +7,8 @@ import {
   TUpdateClassRoutineSingleFieldPayload,
   TUpdateClassRoutinePayload,
 } from "./classRoutine.zodValidation.js";
+import { toAuditJson } from "../../helperFunctions/helpers/helperFunctions.js";
+import { routineSelect } from "../../helperFunctions/selectData/data.js";
 
 type LoggedInUser = NonNullable<Express.Request["user"]>;
 type DbTransaction = Prisma.TransactionClient;
@@ -34,27 +36,6 @@ const toMinutes = (value: string) => {
   }
   return totalMinutes;
 };
-
-const routineInclude = {
-  class: true,
-  general_period: true,
-  quranic_period: true,
-  arabic_period: true,
-  teachers: true,
-  general_subjects: true,
-  quranic_subjects: true,
-  arabic_subjects: true,
-  created_by: true,
-  updated_by: true,
-} satisfies Prisma.ClassRoutineInclude;
-
-const routineAuditInclude = {
-  class: { select: { id: true } },
-  teachers: { select: { id: true } },
-  general_subjects: { select: { id: true } },
-  quranic_subjects: { select: { id: true } },
-  arabic_subjects: { select: { id: true } },
-} satisfies Prisma.ClassRoutineInclude;
 
 type TimeRange = { startMinutes: number; endMinutes: number };
 
@@ -315,16 +296,16 @@ const assertNoScheduleOverlap = async (
 };
 
 type RoutineAuditRecord = Prisma.ClassRoutineGetPayload<{
-  include: typeof routineAuditInclude;
+  select: typeof routineSelect;
 }>;
 
 const routineAuditValue = (routine: RoutineAuditRecord) => ({
   id: routine.id,
   class_ids: routine.class.map(({ id }) => id),
   shift: routine.shift,
-  general_period_id: routine.general_period_id,
-  quranic_period_id: routine.quranic_period_id,
-  arabic_period_id: routine.arabic_period_id,
+  general_period_id: routine.general_period?.id ?? null,
+  quranic_period_id: routine.quranic_period?.id ?? null,
+  arabic_period_id: routine.arabic_period?.id ?? null,
   teacher_ids: routine.teachers.map(({ id }) => id),
   general_subject_ids: routine.general_subjects.map(({ id }) => id),
   quranic_subject_ids: routine.quranic_subjects.map(({ id }) => id),
@@ -394,7 +375,7 @@ const persistRoutineUpdate = async (
       },
       updated_by: { connect: { id: user.user_id } },
     },
-    include: routineInclude,
+    select: routineSelect,
   });
 
   await tx.auditLog.create({
@@ -404,7 +385,7 @@ const persistRoutineUpdate = async (
       action: "UPDATE",
       changed_by_id: user.user_id,
       old_value: routineAuditValue(current),
-      new_value: routineAuditValue(updated),
+      new_value: toAuditJson(updated),
     },
   });
   return updated;
@@ -455,7 +436,7 @@ const createClassRoutine = async (
           },
           created_by: { connect: { id: user.user_id } },
         },
-        include: routineInclude,
+        select: routineSelect,
       });
 
       await tx.auditLog.create({
@@ -465,7 +446,7 @@ const createClassRoutine = async (
           action: "CREATE",
           changed_by_id: user.user_id,
           old_value: Prisma.JsonNull,
-          new_value: routineAuditValue(routine),
+          new_value: toAuditJson(routine),
         },
       });
       return routine;
@@ -485,7 +466,7 @@ const updateClassRoutine = async (
     async (tx) => {
       const current = await tx.classRoutine.findUnique({
         where: { id },
-        include: routineAuditInclude,
+        select: routineSelect
       });
       if (!current) {
         throw new AppError("Class routine not found.", StatusCodes.NOT_FOUND);
@@ -508,27 +489,27 @@ const updateClassRoutineSingleField = async (
     async (tx) => {
       const current = await tx.classRoutine.findUnique({
         where: { id },
-        include: routineAuditInclude,
+         select: routineSelect
       });
       if (!current) {
         throw new AppError("Class routine not found.", StatusCodes.NOT_FOUND);
       }
-      if (current.general_period_id) {
-        if (current.quranic_period_id || current.arabic_period_id) {
+      if (current.general_period?.id) {
+        if (current.quranic_period?.id || current.arabic_period?.id) {
           throw new AppError(
             "Class routine has an invalid period configuration.",
             StatusCodes.INTERNAL_SERVER_ERROR,
           );
         }
-      } else if (current.quranic_period_id) {
-        if (current.general_period_id || current.arabic_period_id) {
+      } else if (current.quranic_period?.id) {
+        if (current.general_period?.id || current.arabic_period?.id) {
           throw new AppError(
             "Class routine has an invalid period configuration.",
             StatusCodes.INTERNAL_SERVER_ERROR,
           );
         }
-      } else if (current.arabic_period_id) {
-        if (current.general_period_id || current.quranic_period_id) {
+      } else if (current.arabic_period?.id) {
+        if (current.general_period?.id || current.quranic_period?.id) {
           throw new AppError(
             "Class routine has an invalid period configuration.",
             StatusCodes.INTERNAL_SERVER_ERROR,
@@ -542,11 +523,11 @@ const updateClassRoutineSingleField = async (
       }
 
       let currentPeriodType: "general" | "quranic" | "arabic";
-      if (current.general_period_id) {
+      if (current.general_period?.id) {
         currentPeriodType = "general";
-      } else if (current.quranic_period_id) {
+      } else if (current.quranic_period?.id) {
         currentPeriodType = "quranic";
-      } else if (current.arabic_period_id) {
+      } else if (current.arabic_period?.id) {
         currentPeriodType = "arabic";
       } else {
         throw new AppError(
@@ -568,9 +549,9 @@ const updateClassRoutineSingleField = async (
         class_ids: current.class.map(({ id: classId }) => classId),
         shift: nextShift,
         teacher_ids: current.teachers.map(({ id: teacherId }) => teacherId),
-        general_period_id: current.general_period_id ?? undefined,
-        quranic_period_id: current.quranic_period_id ?? undefined,
-        arabic_period_id: current.arabic_period_id ?? undefined,
+        general_period_id: current.general_period?.id ?? undefined,
+        quranic_period_id: current.quranic_period?.id ?? undefined,
+        arabic_period_id: current.arabic_period?.id ?? undefined,
         general_subject_ids: current.general_subjects.map(
           ({ id: subjectId }) => subjectId,
         ),
@@ -670,7 +651,7 @@ const deleteClassRoutine = async (id: string, user: LoggedInUser) =>
   prisma.$transaction(async (tx) => {
     const current = await tx.classRoutine.findUnique({
       where: { id },
-      include: routineAuditInclude,
+       select: routineSelect
     });
     if (!current) {
       throw new AppError("Class routine not found.", StatusCodes.NOT_FOUND);
@@ -696,7 +677,7 @@ const deleteClassRoutine = async (id: string, user: LoggedInUser) =>
 const getAllClassRoutines = () =>
   prisma.classRoutine.findMany({
     orderBy: { created_at: "desc" },
-    include: routineInclude,
+    select: routineSelect,
   });
 
 // ==============================================================
@@ -705,7 +686,7 @@ const getAllClassRoutines = () =>
 const getSingleClassRoutine = async (id: string) => {
   const routine = await prisma.classRoutine.findUnique({
     where: { id },
-    include: routineInclude,
+    select: routineSelect,
   });
   if (!routine) {
     throw new AppError("Class routine not found.", StatusCodes.NOT_FOUND);

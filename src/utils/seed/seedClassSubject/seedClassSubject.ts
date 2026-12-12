@@ -113,13 +113,13 @@ const quranicPeriods = [
   },
   {
     quranic_period_name: "NURANI_PLAY_DAY",
-    start_time: "12:31 AM",
-    end_time: "01:00 AM",
+    start_time: "12:31 PM",
+    end_time: "01:00 PM",
   },
   {
     quranic_period_name: "NURANI_NURSERY_DAY",
-    start_time: "12:01 AM",
-    end_time: "12:30 AM",
+    start_time: "12:01 PM",
+    end_time: "12:30 PM",
   },
   {
     quranic_period_name: "QURANIC_EVENING",

@@ -1,5 +1,5 @@
 import { prisma } from "../../../lib/prisma.js";
-import { runInitialSeedPositionStaff } from "../seedStaff/seedStaff.js";
+import { runInitialSeedPositionStaff } from "../seedPositionStaff/seedPositionStaff.js";
 import { runInitialClassSubject } from "../seedClassSubject/seedClassSubject.js";
 import { runStandardStudentFeeRateSeed } from "../seedStandardStudentFeeRate/seedStandardStudentFeeRates.js";
 

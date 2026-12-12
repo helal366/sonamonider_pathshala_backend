@@ -16,11 +16,6 @@ const updateGeneralSubjectIdParamsZodSchema = z4.object({
 
 const updateGeneralSubjectZodSchema = createGeneralSubjectZodSchema;
 
-const updateGeneralSubjectSingleFieldZodSchema = z4.object({
-  field: z4.literal("general_subject_name"),
-  value: generalSubjectName("Subject name is required."),
-});
-
 const deleteGeneralSubjectIdParamsZodSchema =
   updateGeneralSubjectIdParamsZodSchema;
 const getSingleGeneralSubjectParamsZodSchema =
@@ -35,9 +30,6 @@ export type TUpdateGeneralSubjectParams = z4.infer<
 export type TUpdateGeneralSubjectPayload = z4.infer<
   typeof updateGeneralSubjectZodSchema
 >;
-export type TUpdateGeneralSubjectSingleFieldPayload = z4.infer<
-  typeof updateGeneralSubjectSingleFieldZodSchema
->;
 export type TDeleteGeneralSubjectParams = z4.infer<
   typeof deleteGeneralSubjectIdParamsZodSchema
 >;
@@ -49,7 +41,6 @@ export const subjectZodSchema = {
   createGeneralSubjectZodSchema,
   updateGeneralSubjectIdParamsZodSchema,
   updateGeneralSubjectZodSchema,
-  updateGeneralSubjectSingleFieldZodSchema,
   deleteGeneralSubjectIdParamsZodSchema,
   getSingleGeneralSubjectParamsZodSchema,
 };

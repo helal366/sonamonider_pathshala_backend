@@ -105,6 +105,15 @@ router.get(
 );
 
 // ============================================================
+// GET ACADEMIC STAFFS ROUTE
+// ============================================================
+router.get(
+  "/academic_staffs",
+  userAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.TEACHER_ADMIN),
+  userController.getAllAcademicStaff,
+)
+
+// ============================================================
 // GET SINGLE USER ROUTE
 // ============================================================
 router.get(
@@ -113,4 +122,5 @@ router.get(
   validateZodParams(userZodSchema.getSingleUserZodSchema),
   userController.getSingleUser,
 );
+
 export const userRouter: Router = router;

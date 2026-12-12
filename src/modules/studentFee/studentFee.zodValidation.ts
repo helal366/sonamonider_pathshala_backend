@@ -35,7 +35,7 @@ const createStudentFeePaymentZodSchema = z4.object({
   receipt_number: z4.string().trim().nullable().optional(),
   online_payment_gateway: z4.string().optional(),
   online_tran_id: z4.string().optional(),
-  online_payment_status: z4.enum(OnlinePaymentStatus).optional(),
+  payment_status: z4.enum(OnlinePaymentStatus).optional(),
   online_tran_date: z4.coerce.date().nullable().optional(),
 });
 
@@ -113,7 +113,7 @@ const updateStudentFeePaymentFieldZodSchema = z4.discriminatedUnion("field", [
     value: z4.string().trim().nullable(),
   }),
   z4.object({
-    field: z4.literal("online_payment_status"),
+    field: z4.literal("payment_status"),
     value: z4.enum(OnlinePaymentStatus),
   }),
   z4.object({

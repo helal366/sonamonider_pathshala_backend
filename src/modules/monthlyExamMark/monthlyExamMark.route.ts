@@ -16,7 +16,7 @@ const authorizedRoles = [
 ] as const;
 
 router.post(
-  "/",
+  "/create_monthly_exam_mark",
   userAuth(...authorizedRoles),
   validateZodSchema(schema.createMonthlyExamMarkZodSchema),
   monthlyExamMarkController.create,

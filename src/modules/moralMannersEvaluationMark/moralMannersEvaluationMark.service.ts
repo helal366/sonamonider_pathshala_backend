@@ -1,4 +1,9 @@
-import { ExamType, Prisma } from "#db-client";
+import {
+  ExamSubjectType,
+  ExamType,
+  Prisma,
+  ResultGrade,
+} from "#db-client";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helperFunctions/globalError/globalErrorHelperFunction.js";
 import { prisma } from "../../lib/prisma.js";
@@ -15,19 +20,56 @@ const entityName = "moralMannersEvaluationMark";
 const ensureClassHistoryAvailable = async (
   transaction: Prisma.TransactionClient,
   classHistoryId: string,
+  examSubjectId: string,
   examType: ExamType,
   markId?: string,
 ) => {
-  const history = await transaction.classHistory.findUnique({
-    where: { id: classHistoryId },
-    select: { id: true },
-  });
+  const [history, examSubject] = await Promise.all([
+    transaction.classHistory.findUnique({
+      where: { id: classHistoryId },
+      select: {
+        id: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+      },
+    }),
+    transaction.examSubject.findUnique({
+      where: { id: examSubjectId },
+      select: {
+        id: true,
+        class_id: true,
+        section: true,
+        version: true,
+        department: true,
+        exam_subject_type: true,
+      },
+    }),
+  ]);
   if (!history) {
     throw new AppError("Class history not found.", StatusCodes.NOT_FOUND);
+  }
+  if (!examSubject) {
+    throw new AppError("Exam subject not found.", StatusCodes.NOT_FOUND);
+  }
+  if (
+    examSubject.exam_subject_type !==
+      ExamSubjectType.MORAL_AND_MANNERS_EVALUATION ||
+    examSubject.class_id !== history.class_id ||
+    examSubject.section !== history.section ||
+    examSubject.version !== history.version ||
+    examSubject.department !== history.department
+  ) {
+    throw new AppError(
+      "Exam subject does not belong to this class history or mark category.",
+      StatusCodes.BAD_REQUEST,
+    );
   }
   const duplicate = await transaction.moralMannersEvaluationMark.findFirst({
     where: {
       class_history_id: classHistoryId,
+      exam_subject_id: examSubjectId,
       exam_type: examType,
       ...(markId && { id: { not: markId } }),
     },
@@ -35,7 +77,7 @@ const ensureClassHistoryAvailable = async (
   });
   if (duplicate) {
     throw new AppError(
-      "A moral manners evaluation mark already exists for this class history and exam type.",
+      "A moral manners evaluation mark already exists for this class history, exam subject, and exam type.",
       StatusCodes.CONFLICT,
     );
   }
@@ -49,6 +91,7 @@ const createMoralMannersEvaluationMark = async (
     await ensureClassHistoryAvailable(
       transaction,
       payload.class_history_id,
+      payload.exam_subject_id,
       payload.exam_type,
     );
 
@@ -128,6 +171,7 @@ const updateMoralMannersEvaluationMark = async (
     await ensureClassHistoryAvailable(
       transaction,
       payload.class_history_id,
+      payload.exam_subject_id,
       payload.exam_type,
       id,
     );
@@ -176,28 +220,19 @@ const updateMoralMannersEvaluationMarkField = async (
       );
     }
 
-    let currentValue: ExamType | string;
+    let currentValue: ExamType | ResultGrade | string;
     switch (payload.field) {
       case "class_history_id":
         currentValue = existing.class_history?.id ?? "";
         break;
+      case "exam_subject_id":
+        currentValue = existing.exam_subject_id;
+        break;
       case "exam_type":
         currentValue = existing.exam_type;
         break;
-      case "cleanliness":
-        currentValue = existing.cleanliness;
-        break;
-      case "class_performance":
-        currentValue = existing.class_performance;
-        break;
-      case "speaking_the_truth":
-        currentValue = existing.speaking_the_truth;
-        break;
-      case "speaking_the_correct":
-        currentValue = existing.speaking_the_correct;
-        break;
-      case "salat_religious_work":
-        currentValue = existing.salat_religious_work;
+      case "subject_grade":
+        currentValue = existing.subject_grade;
         break;
     }
     if (currentValue === payload.value) {
@@ -216,29 +251,25 @@ const updateMoralMannersEvaluationMarkField = async (
     }
     const examType =
       payload.field === "exam_type" ? payload.value : existing.exam_type;
+    const examSubjectId =
+      payload.field === "exam_subject_id"
+        ? payload.value
+        : existing.exam_subject_id;
     await ensureClassHistoryAvailable(
       transaction,
       classHistoryId,
+      examSubjectId,
       examType,
       id,
     );
 
     let data: Prisma.MoralMannersEvaluationMarkUncheckedUpdateInput;
     switch (payload.field) {
-      case "cleanliness":
-        data = { cleanliness: payload.value };
+      case "exam_subject_id":
+        data = { exam_subject_id: payload.value };
         break;
-      case "class_performance":
-        data = { class_performance: payload.value };
-        break;
-      case "speaking_the_truth":
-        data = { speaking_the_truth: payload.value };
-        break;
-      case "speaking_the_correct":
-        data = { speaking_the_correct: payload.value };
-        break;
-      case "salat_religious_work":
-        data = { salat_religious_work: payload.value };
+      case "subject_grade":
+        data = { subject_grade: payload.value };
         break;
       case "exam_type":
         data = { exam_type: payload.value };

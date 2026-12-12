@@ -70,8 +70,7 @@ const verifySuccessfulSslPayment = async (
 ) => {
   const verifiedData = await validateSslPayment(valId);
   if (
-    (verifiedData.status !== "VALID" &&
-      verifiedData.status !== "VALIDATED") ||
+    (verifiedData.status !== "VALID" && verifiedData.status !== "VALIDATED") ||
     verifiedData.tran_id !== transactionId
   ) {
     throw new AppError(
@@ -133,10 +132,10 @@ const updateOnlinePaymentStatus = async (
       );
     }
 
-    if (existing.online_payment_status === status) {
+    if (existing.payment_status === status) {
       return existing;
     }
-    if (existing.online_payment_status !== OnlinePaymentStatus.PENDING) {
+    if (existing.payment_status !== OnlinePaymentStatus.PENDING) {
       throw new AppError(
         "This payment transaction has already been finalized.",
         StatusCodes.CONFLICT,
@@ -158,7 +157,7 @@ const updateOnlinePaymentStatus = async (
     const updated = await tx.studentFeePayment.update({
       where: { id: existing.id },
       data: {
-        online_payment_status: status,
+        payment_status: status,
         online_tran_date: transactionDate,
         paid_at:
           status === OnlinePaymentStatus.SUCCESS ? transactionDate : null,
@@ -173,14 +172,14 @@ const updateOnlinePaymentStatus = async (
         action: "UPDATE",
         changed_by_id: existing.created_by_id,
         old_value: toAuditJson({
-          online_payment_status: existing.online_payment_status,
+          payment_status: existing.payment_status,
           online_tran_date: existing.online_tran_date,
           paid_at: existing.paid_at,
           online_cancel_reason: existing.online_cancel_reason,
           online_fail_reason: existing.online_fail_reason,
         }),
         new_value: toAuditJson({
-          online_payment_status: updated.online_payment_status,
+          payment_status: updated.payment_status,
           online_tran_date: updated.online_tran_date,
           paid_at: updated.paid_at,
           online_cancel_reason: updated.online_cancel_reason,
@@ -218,13 +217,13 @@ const createOrRefreshPendingPayment = async ({
       },
     });
 
-    if (existing?.online_payment_status === OnlinePaymentStatus.SUCCESS) {
+    if (existing?.payment_status === OnlinePaymentStatus.SUCCESS) {
       throw new AppError(
         "This student fee has already been paid.",
         StatusCodes.CONFLICT,
       );
     }
-    if (existing?.online_payment_status === OnlinePaymentStatus.PENDING) {
+    if (existing?.payment_status === OnlinePaymentStatus.PENDING) {
       throw new AppError(
         "A payment is already pending for this student fee.",
         StatusCodes.CONFLICT,
@@ -242,7 +241,7 @@ const createOrRefreshPendingPayment = async ({
       paid_at: null,
       online_payment_gateway: "SSLCOMMERZ",
       online_tran_id: transactionId,
-      online_payment_status: OnlinePaymentStatus.PENDING,
+      payment_status: OnlinePaymentStatus.PENDING,
       online_tran_date: null,
       online_cancel_reason: null,
       online_fail_reason: null,
@@ -362,26 +361,34 @@ const createTuitionFeePayment = async (
       billing_period_name: payload.billing_period_name ?? null,
     },
   });
-  if (existingPayment?.online_payment_status === OnlinePaymentStatus.SUCCESS) {
+  if (
+    existingPayment?.payment_status === OnlinePaymentStatus.SUCCESS 
+  ) {
     throw new AppError(
       "This student fee has already been paid.",
       StatusCodes.CONFLICT,
     );
   }
-  if (existingPayment?.online_payment_status === OnlinePaymentStatus.PENDING) {
+  if (existingPayment?.payment_status === OnlinePaymentStatus.PENDING) {
     throw new AppError(
       "A payment is already pending for this student fee.",
       StatusCodes.CONFLICT,
     );
   }
 
-  const { apiResponse, transactionId, classHistoryId, academicYearId, amountToPay } =
-    await sslCommerzInit({
-      student_id: user.student_profile.id,
-      amountToPay: feeAssessment.amount_to_pay,
-      ...payload,
-    });
-
+  const {
+    apiResponse,
+    transactionId,
+    classHistoryId,
+    academicYearId,
+    amountToPay,
+  } = await sslCommerzInit({
+    student_id: user.student_profile.id,
+    amountToPay: feeAssessment.amount_to_pay,
+    ...payload,
+  });
+console.log({apiResponse});
+console.log(`status: `, apiResponse?.status)
   if (apiResponse?.status !== "SUCCESS" || !apiResponse?.sessionkey) {
     const failedReason = apiResponse?.failedreason;
     const errMsg =

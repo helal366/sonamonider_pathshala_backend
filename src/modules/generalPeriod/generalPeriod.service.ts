@@ -8,6 +8,7 @@ import {
   TUpdatePeriodPayload,
   TUpdatePeriodSingleFieldPayload,
 } from "./generalPeriod.zodValidation.js";
+import { generalPeriodSelect } from "../../helperFunctions/selectData/data.js";
 
 type LoggedInUser = NonNullable<Express.Request["user"]>;
 
@@ -138,6 +139,7 @@ const createPeriod = async (
         end_time: endTime,
         created_by_id: user.user_id,
       },
+      select: generalPeriodSelect
     });
     await tx.auditLog.create({
       data: {
@@ -193,6 +195,7 @@ const updatePeriod = async (
           end_time: endTime,
           updated_by_id: user.user_id,
         },
+        select: generalPeriodSelect
       });
       await tx.auditLog.create({
         data: {
@@ -274,6 +277,7 @@ const updatePeriodSingleField = async (
           [payload.field]: value,
           updated_by_id: user.user_id,
         },
+        select: generalPeriodSelect
       });
       await tx.auditLog.create({
         data: {
@@ -294,7 +298,7 @@ const updatePeriodSingleField = async (
 const deletePeriod = async (id: string, user: LoggedInUser) => {
   const current = await prisma.generalPeriod.findUnique({
     where: { id },
-    include: { _count: { select: { class_routines: true } } },
+    select: generalPeriodSelect
   });
   if (!current) throw new AppError("Period not found.", StatusCodes.NOT_FOUND);
   if (current._count.class_routines > 0) {
@@ -305,7 +309,10 @@ const deletePeriod = async (id: string, user: LoggedInUser) => {
   }
 
   return prisma.$transaction(async (tx) => {
-    const deleted = await tx.generalPeriod.delete({ where: { id } });
+    const deleted = await tx.generalPeriod.delete({ 
+      where: { id },
+      select: generalPeriodSelect
+    });
     await tx.auditLog.create({
       data: {
         entity_id: id,
@@ -327,25 +334,13 @@ const deletePeriod = async (id: string, user: LoggedInUser) => {
 const getAllPeriods = () =>
   prisma.generalPeriod.findMany({
     orderBy: { start_time: "asc" },
-    select: {
-      id: true,
-      general_period_name: true,
-      start_time: true,
-      end_time: true,
-      _count: { select: { class_routines: true } }
-    }
+    select: generalPeriodSelect
   });
 
 const getSinglePeriod = async (id: string) => {
   const period = await prisma.generalPeriod.findUnique({
     where: { id },
-    select: {
-      id: true,
-      general_period_name: true,
-      start_time: true,
-      end_time: true,
-      _count: { select: { class_routines: true } }
-    }
+   select: generalPeriodSelect
   });
   if (!period)
     throw new AppError(

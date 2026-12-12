@@ -67,6 +67,9 @@ CREATE TYPE "ResultGrade" AS ENUM ('A_PLUS', 'A', 'A_MINUS', 'B', 'C', 'D', 'F')
 -- CreateEnum
 CREATE TYPE "ExamType" AS ENUM ('HALF_YEARLY', 'ANNUAL');
 
+-- CreateEnum
+CREATE TYPE "ExamSubjectType" AS ENUM ('MAIN', 'CO_CURRICULAR_ACTIVITIES', 'MORAL_AND_MANNERS_EVALUATION');
+
 -- CreateTable
 CREATE TABLE "academic_results" (
     "id" TEXT NOT NULL,
@@ -246,14 +249,14 @@ CREATE TABLE "monthly_exam_marks" (
     "id" TEXT NOT NULL,
     "class_history_id" TEXT NOT NULL,
     "exam_subject_id" TEXT NOT NULL,
-    "january_mark" DECIMAL(10,2) NOT NULL,
-    "february_mark" DECIMAL(10,2) NOT NULL,
-    "march_mark" DECIMAL(10,2) NOT NULL,
-    "april_mark" DECIMAL(10,2) NOT NULL,
-    "july_mark" DECIMAL(10,2) NOT NULL,
-    "august_mark" DECIMAL(10,2) NOT NULL,
-    "september_mark" DECIMAL(10,2) NOT NULL,
-    "october_mark" DECIMAL(10,2) NOT NULL,
+    "january_mark" DECIMAL(10,2),
+    "february_mark" DECIMAL(10,2),
+    "march_mark" DECIMAL(10,2),
+    "april_mark" DECIMAL(10,2),
+    "july_mark" DECIMAL(10,2),
+    "august_mark" DECIMAL(10,2),
+    "september_mark" DECIMAL(10,2),
+    "october_mark" DECIMAL(10,2),
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -266,10 +269,10 @@ CREATE TABLE "monthly_exam_marks" (
 CREATE TABLE "half_yearly_exam_marks" (
     "id" TEXT NOT NULL,
     "class_history_id" TEXT NOT NULL,
+    "exam_subject_id" TEXT NOT NULL,
     "full_mark" DECIMAL(10,2) NOT NULL,
     "highest_mark" DECIMAL(10,2) NOT NULL,
     "obtained_mark" DECIMAL(10,2) NOT NULL,
-    "exam_subject_id" TEXT NOT NULL,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -282,10 +285,10 @@ CREATE TABLE "half_yearly_exam_marks" (
 CREATE TABLE "annual_exam_marks" (
     "id" TEXT NOT NULL,
     "class_history_id" TEXT,
+    "exam_subject_id" TEXT NOT NULL,
     "full_mark" DECIMAL(10,2) NOT NULL,
     "highest_mark" DECIMAL(10,2) NOT NULL,
     "obtained_mark" DECIMAL(10,2) NOT NULL,
-    "exam_subject_id" TEXT NOT NULL,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -298,11 +301,8 @@ CREATE TABLE "annual_exam_marks" (
 CREATE TABLE "co_curricular_activities" (
     "id" TEXT NOT NULL,
     "class_history_id" TEXT NOT NULL,
-    "al_quran_grade" "ResultGrade" NOT NULL,
-    "conversation" "ResultGrade" NOT NULL,
-    "akhlake_hasanah" "ResultGrade" NOT NULL,
-    "cultural_activities" "ResultGrade" NOT NULL,
-    "sports_scouts" "ResultGrade" NOT NULL,
+    "exam_subject_id" TEXT NOT NULL,
+    "subject_grade" "ResultGrade" NOT NULL,
     "exam_type" "ExamType" NOT NULL,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
@@ -316,11 +316,8 @@ CREATE TABLE "co_curricular_activities" (
 CREATE TABLE "moral_manners_evaluation" (
     "id" TEXT NOT NULL,
     "class_history_id" TEXT NOT NULL,
-    "cleanliness" "ResultGrade" NOT NULL,
-    "class_performance" "ResultGrade" NOT NULL,
-    "speaking_the_truth" "ResultGrade" NOT NULL,
-    "speaking_the_correct" "ResultGrade" NOT NULL,
-    "salat_religious_work" "ResultGrade" NOT NULL,
+    "exam_subject_id" TEXT NOT NULL,
+    "subject_grade" "ResultGrade" NOT NULL,
     "exam_type" "ExamType" NOT NULL,
     "created_by_id" TEXT,
     "updated_by_id" TEXT,
@@ -334,6 +331,7 @@ CREATE TABLE "moral_manners_evaluation" (
 CREATE TABLE "exam_subjects" (
     "id" TEXT NOT NULL,
     "class_id" TEXT NOT NULL,
+    "exam_subject_type" "ExamSubjectType" NOT NULL DEFAULT 'MAIN',
     "section" "Section" NOT NULL,
     "version" "Version" NOT NULL,
     "department" "Department" NOT NULL DEFAULT 'GENERAL',
@@ -658,7 +656,7 @@ CREATE TABLE "student_fee_payments" (
     "receipt_number" TEXT,
     "online_payment_gateway" TEXT,
     "online_tran_id" TEXT,
-    "online_payment_status" "OnlinePaymentStatus" NOT NULL DEFAULT 'SUCCESS',
+    "payment_status" "OnlinePaymentStatus" NOT NULL DEFAULT 'SUCCESS',
     "online_tran_date" TIMESTAMP(3),
     "online_cancel_reason" TEXT,
     "online_fail_reason" TEXT,
@@ -860,10 +858,10 @@ CREATE UNIQUE INDEX "half_yearly_exam_marks_class_history_id_exam_subject_id_key
 CREATE UNIQUE INDEX "annual_exam_marks_class_history_id_exam_subject_id_key" ON "annual_exam_marks"("class_history_id", "exam_subject_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "co_curricular_activities_class_history_id_exam_type_key" ON "co_curricular_activities"("class_history_id", "exam_type");
+CREATE UNIQUE INDEX "co_curricular_activities_class_history_id_exam_subject_id_e_key" ON "co_curricular_activities"("class_history_id", "exam_subject_id", "exam_type");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "moral_manners_evaluation_class_history_id_exam_type_key" ON "moral_manners_evaluation"("class_history_id", "exam_type");
+CREATE UNIQUE INDEX "moral_manners_evaluation_class_history_id_exam_subject_id_e_key" ON "moral_manners_evaluation"("class_history_id", "exam_subject_id", "exam_type");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "exam_subjects_class_id_section_version_exam_subject_name_de_key" ON "exam_subjects"("class_id", "section", "version", "exam_subject_name", "department");
@@ -1124,6 +1122,9 @@ ALTER TABLE "annual_exam_marks" ADD CONSTRAINT "annual_exam_marks_updated_by_id_
 ALTER TABLE "co_curricular_activities" ADD CONSTRAINT "co_curricular_activities_class_history_id_fkey" FOREIGN KEY ("class_history_id") REFERENCES "class_history"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "co_curricular_activities" ADD CONSTRAINT "co_curricular_activities_exam_subject_id_fkey" FOREIGN KEY ("exam_subject_id") REFERENCES "exam_subjects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "co_curricular_activities" ADD CONSTRAINT "co_curricular_activities_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1131,6 +1132,9 @@ ALTER TABLE "co_curricular_activities" ADD CONSTRAINT "co_curricular_activities_
 
 -- AddForeignKey
 ALTER TABLE "moral_manners_evaluation" ADD CONSTRAINT "moral_manners_evaluation_class_history_id_fkey" FOREIGN KEY ("class_history_id") REFERENCES "class_history"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "moral_manners_evaluation" ADD CONSTRAINT "moral_manners_evaluation_exam_subject_id_fkey" FOREIGN KEY ("exam_subject_id") REFERENCES "exam_subjects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "moral_manners_evaluation" ADD CONSTRAINT "moral_manners_evaluation_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;

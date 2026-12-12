@@ -23,9 +23,9 @@ const periodSelection = (
   data: {
     general_period_id?: string;
     quranic_period_id?: string;
+    arabic_period_id?: string;
     general_subject_ids: string[];
     quranic_subject_ids: string[];
-    arabic_period_id?: string;
     arabic_subject_ids: string[];
   },
   ctx: z4.RefinementCtx,
