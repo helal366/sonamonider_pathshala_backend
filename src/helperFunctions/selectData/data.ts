@@ -197,3 +197,86 @@ export const routineSelect = {
     }
   },
 } satisfies Prisma.ClassRoutineSelect;
+
+export const academicStaffSelect = {
+  id: true,
+  current_role: true,
+  subject_for_subject_teacher: true,
+  grade_group_teacher_class_id: true,
+  teaching_experience_year: true,
+  teaching_experience_month: true,
+  alternative_contact_no: true,
+  extra_curricular_activities: true,
+  current_position: {
+    select: {
+      id: true,
+      position_name: true,
+    },
+  },
+  grade_group_teacher_class: {
+    select: {
+      id: true,
+      class_name: true,
+    },
+  },
+  user_primary_data: {
+    select: {
+      id: true,
+      full_name: true,
+      gender: true,
+      photo_url: true,
+      mobile_number: true,
+      email: true,
+      active_status: true,
+      is_deleted: true,
+      joining_date: true,
+    },
+  },
+  class_routines_as_teacher: {
+    select: {
+      class: {
+        select: {
+          id: true,
+          class_name: true
+        }
+      },
+      shift: true,
+      general_period: {
+        select: {
+          id: true,
+          general_period_name: true
+        }
+      },
+      general_subjects: {
+        select: {
+          id: true,
+          general_subject_name: true
+        }
+      },
+      quranic_period: {
+        select: {
+          id: true,
+          quranic_period_name: true
+        }
+      },
+      quranic_subjects: {
+        select: {
+          id: true,
+          quranic_subject_name: true
+        }
+      },
+      arabic_period: {
+        select: {
+          id: true,
+          arabic_period_name: true
+        }
+      },
+      arabic_subjects: {
+        select: {
+          id: true,
+          arabic_subject_name: true
+        }
+      },
+    }
+  }
+} satisfies Prisma.AcademicStaffSelect;

@@ -11,6 +11,25 @@ import { Role } from "#db-client";
 const router = Router();
 
 // ================================================
+// GET ALL ACADEMIC STAFF ROUTE
+// ================================================
+router.get(
+  "/",
+  userAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.TEACHER_ADMIN),
+  academicStaffController.getAllAcademicStaff,
+);
+
+// ================================================
+// GET SINGLE ACADEMIC STAFF ROUTE
+// ================================================
+router.get(
+  "/:academicStaff_id",
+  userAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.TEACHER_ADMIN),
+  validateZodParams(academicStaffZodSchema.academicStaffParamsZodSchema),
+  academicStaffController.getAcademicStaffById,
+);
+
+// ================================================
 // UPDATE SUBJECT FOR SUBJECT TEAHER ROUTE
 // ================================================
 router.patch(

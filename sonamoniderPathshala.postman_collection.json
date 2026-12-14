@@ -640,7 +640,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All users",
           "request": {
             "method": "GET",
             "header": [],
@@ -1233,7 +1233,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All academic results",
           "request": {
             "method": "GET",
             "header": [],
@@ -1343,7 +1343,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All classess",
           "request": {
             "method": "GET",
             "header": [],
@@ -1686,7 +1686,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All academic years",
           "request": {
             "method": "GET",
             "header": [],
@@ -1714,6 +1714,30 @@
     {
       "name": "Academic Staff",
       "item": [
+        {
+          "name": "Get All Academic Staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/academic_staff/",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Academic Staff By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/smps/academic_staff/{{academicStaffId}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
         {
           "name": "Update Subject/:academicStaffId",
           "request": {
@@ -1893,7 +1917,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All promotion requests",
           "request": {
             "method": "GET",
             "header": [],
@@ -3255,7 +3279,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All book lists",
           "request": {
             "method": "GET",
             "header": [],
@@ -3508,7 +3532,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All arabic periods",
           "request": {
             "method": "GET",
             "header": [],
@@ -3756,7 +3780,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All co_curricular activities marks",
           "request": {
             "method": "GET",
             "header": [],
@@ -3880,7 +3904,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All moral manners evaluation marks",
           "request": {
             "method": "GET",
             "header": [],
@@ -4004,7 +4028,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All monthly exam marks",
           "request": {
             "method": "GET",
             "header": [],
@@ -4128,7 +4152,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All half yearly exam marks",
           "request": {
             "method": "GET",
             "header": [],
@@ -4252,7 +4276,7 @@
           "response": []
         },
         {
-          "name": "List Records",
+          "name": "All annual exam marks",
           "request": {
             "method": "GET",
             "header": [],

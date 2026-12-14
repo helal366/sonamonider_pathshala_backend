@@ -10,6 +10,34 @@ import {
 } from "./academicStaff.zodValidation";
 import { Prisma } from "#db-client";
 import { sendVerificationResultEmail } from "../email/email.helper.function";
+import { academicStaffSelect } from "../../helperFunctions/selectData/data";
+
+
+// ================================================
+// GET ALL ACADEMIC STAFF SERVICE LAYER
+// ================================================
+const getAllAcademicStaff = async () => {
+  return prisma.academicStaff.findMany({
+    select: academicStaffSelect,
+    orderBy: [{ user_primary_data: { full_name: "asc" } }, { id: "asc" }],
+  });
+};
+
+// ================================================
+// GET SINGLE ACADEMIC STAFF SERVICE LAYER
+// ================================================
+const getAcademicStaffById = async (academicStaff_id: string) => {
+  const academicStaff = await prisma.academicStaff.findUnique({
+    where: { id: academicStaff_id },
+    select: academicStaffSelect,
+  });
+
+  if (!academicStaff) {
+    throw new AppError("Academic staff not found.", StatusCodes.NOT_FOUND);
+  }
+
+  return academicStaff;
+};
 
 // ================================================
 // UPDATE SUBJECT FOR SUBJECT TEAHER SERVICE LAYER
@@ -512,6 +540,8 @@ const disconnectGradeGroupTeacher = async (
   };
 };
 export const academicStaffServices = {
+  getAllAcademicStaff,
+  getAcademicStaffById,
   updateSubjectForSubjectTeacher,
   updateAcademicStaffField,
   assignGradeGroupTeacher,

@@ -13,6 +13,35 @@ import {
 } from "./academicStaff.zodValidation";
 
 // ================================================
+// GET ALL ACADEMIC STAFF CONTROLLER
+// ================================================
+const getAllAcademicStaff = catchAsync(async (_req: Request, res: Response) => {
+  const result = await academicStaffServices.getAllAcademicStaff();
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Academic staff retrieved successfully.",
+    data: result,
+  });
+});
+
+// ================================================
+// GET SINGLE ACADEMIC STAFF CONTROLLER
+// ================================================
+const getAcademicStaffById = catchAsync(async (req: Request, res: Response) => {
+  const { academicStaff_id } =
+    req.params as unknown as TAcademicStaffParamsZodSchema;
+  const result =
+    await academicStaffServices.getAcademicStaffById(academicStaff_id);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Academic staff retrieved successfully.",
+    data: result,
+  });
+});
+
+// ================================================
 // UPDATE SUBJECT FOR SUBJECT TEAHER CONTROLLER
 // ================================================
 const updateSubjectForSubjectTeacher = catchAsync(
@@ -105,6 +134,8 @@ const disconnectGradeGroupTeacher = catchAsync(
   },
 );
 export const academicStaffController = {
+  getAllAcademicStaff,
+  getAcademicStaffById,
   updateSubjectForSubjectTeacher,
   updateAcademicStaffField,
   assignGradeGroupTeacher,
